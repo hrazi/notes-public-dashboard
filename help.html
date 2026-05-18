@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - My Day</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Karla:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #faf8f3;
+            --warm-white: #f5f2eb;
+            --paper: #fffef9;
+            --ink: #1a1715;
+            --ink-light: #3d3835;
+            --ink-muted: #6b6560;
+            --ink-faded: #9c9590;
+            --terracotta: #c45d35;
+            --terracotta-light: #e8c4b8;
+            --sage: #7d9575;
+            --sage-light: #d4e0d1;
+            --gold: #c9a962;
+            --gold-light: #f5ecd6;
+            --border: rgba(26, 23, 21, 0.08);
+            --border-strong: rgba(26, 23, 21, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Karla', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* Paper texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--paper);
+            border-bottom: 1px solid var(--border-strong);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(26, 23, 21, 0.04);
+        }
+
+        .navbar-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            transition: color 0.2s;
+        }
+
+        .navbar-brand:hover {
+            color: var(--terracotta);
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: var(--ink-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.875rem;
+            border-radius: 6px;
+        }
+
+        .navbar-link:hover {
+            color: var(--ink);
+            background: var(--warm-white);
+        }
+
+        .navbar-link.active {
+            color: var(--paper);
+            font-weight: 500;
+            background: var(--terracotta);
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem 1.5rem;
+        }
+
+        /* Header */
+        .help-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .help-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 3rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .help-subtitle {
+            font-size: 1.1rem;
+            color: var(--ink-muted);
+            font-style: italic;
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--paper);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 2px 12px rgba(26, 23, 21, 0.04);
+        }
+
+        .toc-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--sage-light);
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .toc-section {
+            background: var(--warm-white);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            border-left: 3px solid var(--sage);
+        }
+
+        .toc-section-title {
+            font-weight: 600;
+            color: var(--sage);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-list a {
+            color: var(--ink-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: block;
+            padding: 0.25rem 0;
+            transition: all 0.2s;
+        }
+
+        .toc-list a:hover {
+            color: var(--terracotta);
+            padding-left: 0.5rem;
+        }
+
+        /* Main Sections */
+        .main-section {
+            margin-bottom: 3.5rem;
+        }
+
+        .main-section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--terracotta-light);
+        }
+
+        .main-section-icon {
+            font-size: 1.75rem;
+            opacity: 0.8;
+        }
+
+        .main-section-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        /* Help Sections */
+        .help-section {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(26, 23, 21, 0.03);
+            transition: box-shadow 0.2s;
+        }
+
+        .help-section:hover {
+            box-shadow: 0 4px 16px rgba(26, 23, 21, 0.06);
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-content {
+            color: var(--ink-light);
+            line-height: 1.75;
+        }
+
+        .section-content p {
+            margin-bottom: 0.875rem;
+        }
+
+        .section-content ul {
+            margin-left: 1.5rem;
+            margin-bottom: 0.875rem;
+        }
+
+        .section-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .section-content strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .section-content code {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.15rem 0.4rem;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: 0.85em;
+            color: var(--terracotta);
+        }
+
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .feature-card {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.125rem 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            background: var(--paper);
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 23, 21, 0.06);
+        }
+
+        .feature-card-title {
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.375rem;
+            font-size: 0.95rem;
+        }
+
+        .feature-card-desc {
+            font-size: 0.875rem;
+            color: var(--ink-muted);
+            line-height: 1.5;
+        }
+
+        /* Keyboard Shortcuts */
+        kbd {
+            background: var(--warm-white);
+            border: 1px solid var(--border-strong);
+            border-bottom: 2px solid var(--ink-faded);
+            border-radius: 4px;
+            padding: 0.2rem 0.5rem;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--ink);
+            box-shadow: 0 1px 2px rgba(26, 23, 21, 0.08);
+        }
+
+        .shortcut-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .shortcut-table th,
+        .shortcut-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .shortcut-table th {
+            color: var(--ink-muted);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--warm-white);
+        }
+
+        .shortcut-table td {
+            color: var(--ink-light);
+            font-size: 0.9rem;
+        }
+
+        .shortcut-table tr:hover td {
+            background: var(--cream);
+        }
+
+        /* Tips */
+        .tip-box {
+            background: var(--gold-light);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.375rem;
+            font-size: 0.9rem;
+        }
+
+        .tip-box-content {
+            font-size: 0.9rem;
+            color: var(--ink-light);
+            line-height: 1.6;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+            margin-top: 1rem;
+        }
+
+        .step {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2rem;
+            height: 2rem;
+            background: var(--terracotta);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--paper);
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .step-desc {
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+        }
+
+        /* Goal Types */
+        .goal-types {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        @media (max-width: 600px) {
+            .goal-types {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .goal-type-card {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .goal-type-card:hover {
+            background: var(--paper);
+            border-color: var(--terracotta-light);
+            box-shadow: 0 4px 12px rgba(26, 23, 21, 0.06);
+        }
+
+        .goal-type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .goal-type-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.375rem;
+            font-size: 1.1rem;
+        }
+
+        .goal-type-desc {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            line-height: 1.5;
+        }
+
+        /* Back Link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--ink-muted);
+            text-decoration: none;
+            margin-bottom: 1.75rem;
+            transition: all 0.2s;
+            padding: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .back-link:hover {
+            color: var(--terracotta);
+        }
+
+        /* Footer */
+        .help-footer {
+            text-align: center;
+            color: var(--ink-faded);
+            font-size: 0.875rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            font-style: italic;
+        }
+
+        /* ==================== MOBILE STYLES ==================== */
+        @media (max-width: 768px) {
+            /* Navbar */
+            .navbar {
+                padding: 0.5rem 0.75rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .navbar-link {
+                padding: 0.5rem 0.5rem;
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .navbar-link span:not(.navbar-icon) {
+                display: none;
+            }
+
+            .navbar-icon {
+                font-size: 1.1rem;
+            }
+
+            /* Container */
+            .container {
+                padding: 1.25rem 1rem 2.5rem 1rem;
+            }
+
+            /* Header */
+            .help-header {
+                margin-bottom: 2rem;
+                padding-bottom: 1.5rem;
+            }
+
+            .help-title {
+                font-size: 2.25rem;
+            }
+
+            .help-subtitle {
+                font-size: 1rem;
+            }
+
+            /* Table of Contents */
+            .toc {
+                padding: 1.25rem;
+                border-radius: 10px;
+                margin-bottom: 2rem;
+            }
+
+            .toc-title {
+                font-size: 1.1rem;
+            }
+
+            .toc-grid {
+                grid-template-columns: 1fr;
+                gap: 0.875rem;
+            }
+
+            .toc-section {
+                padding: 0.875rem 1rem;
+            }
+
+            .toc-link {
+                padding: 0.4rem 0;
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+            }
+
+            /* Sections */
+            .help-section {
+                padding: 1.25rem;
+                margin-bottom: 1rem;
+                border-radius: 8px;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+            }
+
+            .section-text {
+                font-size: 0.9rem;
+            }
+
+            /* Feature cards */
+            .feature-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .feature-card {
+                padding: 1rem;
+            }
+
+            .feature-icon {
+                font-size: 1.5rem;
+            }
+
+            .feature-title {
+                font-size: 0.95rem;
+            }
+
+            /* Keyboard shortcuts */
+            kbd {
+                padding: 0.3rem 0.5rem;
+                font-size: 0.75rem;
+            }
+
+            /* Code blocks - horizontal scroll */
+            pre, code {
+                font-size: 0.8rem;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            pre {
+                padding: 1rem;
+                border-radius: 8px;
+            }
+
+            /* Tip boxes */
+            .tip-box {
+                padding: 1rem;
+                border-radius: 8px;
+            }
+
+            .tip-title {
+                font-size: 0.9rem;
+            }
+
+            .tip-text {
+                font-size: 0.85rem;
+            }
+
+            /* Goal types grid */
+            .goal-types {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .goal-type-card {
+                padding: 1rem;
+            }
+
+            .goal-type-icon {
+                font-size: 1.75rem;
+            }
+
+            /* Back link */
+            .back-link {
+                padding: 0.5rem 0;
+                min-height: 44px;
+            }
+
+            /* Footer */
+            .help-footer {
+                font-size: 0.8rem;
+                margin-top: 2rem;
+                padding-top: 1.5rem;
+            }
+
+            /* Main section */
+            .main-section-title {
+                font-size: 1.6rem;
+            }
+
+            .main-section-icon {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .help-title {
+                font-size: 1.875rem;
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+            }
+
+            pre, code {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="index.html" class="navbar-brand">My Day</a>
+            <div class="navbar-links">
+                <a href="index.html" class="navbar-link">
+                    <span>&#127968;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="projects/notes/index.html" class="navbar-link">
+                    <span>&#128221;</span>
+                    <span>Notes</span>
+                </a>
+                <a href="projects/project-tracker/index.html" class="navbar-link">
+                    <span>&#127919;</span>
+                    <span>Goals</span>
+                </a>
+                <a href="projects/calendar-sync/index.html" class="navbar-link">
+                    <span>&#128197;</span>
+                    <span>Calendar</span>
+                </a>
+                <a href="projects/weekly-report/index.html" class="navbar-link">
+                    <span>&#128202;</span>
+                    <span>Reports</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <a href="index.html" class="back-link">&larr; Back to Dashboard</a>
+
+        <div class="help-header">
+            <h1 class="help-title">Help Guide</h1>
+            <p class="help-subtitle">Everything you need to know about My Day</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+            <div class="toc-title">Quick Navigation</div>
+            <div class="toc-grid">
+                <div class="toc-section">
+                    <div class="toc-section-title">Dashboard</div>
+                    <ul class="toc-list">
+                        <li><a href="#dashboard-overview">Overview</a></li>
+                        <li><a href="#dashboard-search">Global Search</a></li>
+                        <li><a href="#dashboard-quick-actions">Quick Actions</a></li>
+                        <li><a href="#dashboard-stats">Stats & Heatmap</a></li>
+                        <li><a href="#dashboard-countdown">Countdown</a></li>
+                    </ul>
+                </div>
+                <div class="toc-section">
+                    <div class="toc-section-title">Notes</div>
+                    <ul class="toc-list">
+                        <li><a href="#notes-creating">Creating Notes</a></li>
+                        <li><a href="#notes-tags">Tags & Filtering</a></li>
+                        <li><a href="#notes-organizing">Organizing Notes</a></li>
+                        <li><a href="#notes-editing">Editing & Deleting</a></li>
+                    </ul>
+                </div>
+                <div class="toc-section">
+                    <div class="toc-section-title">Goals</div>
+                    <ul class="toc-list">
+                        <li><a href="#goals-types">Goal Types</a></li>
+                        <li><a href="#goals-creating">Creating & Templates</a></li>
+                        <li><a href="#goals-tracking">Tracking Progress</a></li>
+                        <li><a href="#goals-streaks">Streak Milestones</a></li>
+                        <li><a href="#goals-notes-link">Notes Integration</a></li>
+                    </ul>
+                </div>
+                <div class="toc-section">
+                    <div class="toc-section-title">Calendar</div>
+                    <ul class="toc-list">
+                        <li><a href="#calendar-adding">Adding Events</a></li>
+                        <li><a href="#calendar-recurring">Recurring Events</a></li>
+                        <li><a href="#calendar-multiday">Multi-Day Events</a></li>
+                        <li><a href="#calendar-editing">Editing Events</a></li>
+                        <li><a href="#calendar-colors">Event Colors</a></li>
+                        <li><a href="#calendar-notes">Notes Integration</a></li>
+                    </ul>
+                </div>
+                <div class="toc-section">
+                    <div class="toc-section-title">Reports</div>
+                    <ul class="toc-list">
+                        <li><a href="#reports-generating">Generating Reports</a></li>
+                        <li><a href="#reports-filtering">Tag Filtering</a></li>
+                        <li><a href="#reports-ai">AI Summary</a></li>
+                        <li><a href="#reports-copy">Copying Reports</a></li>
+                    </ul>
+                </div>
+                <div class="toc-section">
+                    <div class="toc-section-title">General</div>
+                    <ul class="toc-list">
+                        <li><a href="#general-shortcuts">Keyboard Shortcuts</a></li>
+                        <li><a href="#general-data">Data Storage</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DASHBOARD ==================== -->
+        <div class="main-section" id="dashboard">
+            <div class="main-section-header">
+                <span class="main-section-icon">&#127968;</span>
+                <h2 class="main-section-title">Dashboard</h2>
+            </div>
+
+            <div class="help-section" id="dashboard-overview">
+                <h3 class="section-title">Overview</h3>
+                <div class="section-content">
+                    <p>The Dashboard is your central hub, showing a snapshot of your day at a glance. It displays today's events, goal progress, recent notes, stats, and upcoming events.</p>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-card-title">Global Search</div>
+                            <div class="feature-card-desc">Search notes, goals, and events from the search bar in the navbar.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Today's Events</div>
+                            <div class="feature-card-desc">See all events scheduled for today, sorted by time.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Goal Progress</div>
+                            <div class="feature-card-desc">Track your active goals with visual progress bars.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Recent Notes</div>
+                            <div class="feature-card-desc">Quick access to your latest notes.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Daily Quote</div>
+                            <div class="feature-card-desc">A new motivational quote each day.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="dashboard-search">
+                <h3 class="section-title">Global Search</h3>
+                <div class="section-content">
+                    <p>Use the search bar in the navbar to quickly find anything:</p>
+                    <ul>
+                        <li><strong>Search notes:</strong> Find notes by text content</li>
+                        <li><strong>Search goals:</strong> Find goals by name or linked tag</li>
+                        <li><strong>Search events:</strong> Find calendar events by title</li>
+                        <li><strong>Quick navigation:</strong> Click any result to jump directly to that item</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">Type at least 2 characters to start searching. Results appear grouped by category with highlighted matching text.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="dashboard-quick-actions">
+                <h3 class="section-title">Quick Actions</h3>
+                <div class="section-content">
+                    <p>Add notes and events directly from the dashboard without navigating away:</p>
+                    <ul>
+                        <li><strong>Quick Note:</strong> Type in the text area above Recent Notes. Use #tags inline. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to post.</li>
+                        <li><strong>Quick Event:</strong> Set a time and title below Today's Events. Press <kbd>Enter</kbd> to add the event to today.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="dashboard-stats">
+                <h3 class="section-title">Stats & Activity Heatmap</h3>
+                <div class="section-content">
+                    <p>The Stats card shows key metrics:</p>
+                    <ul>
+                        <li><strong>Day Streak:</strong> Consecutive days with at least one note</li>
+                        <li><strong>Total Notes:</strong> All non-archived notes</li>
+                        <li><strong>Active Goals:</strong> Number of goals being tracked</li>
+                        <li><strong>Today's Events:</strong> Events scheduled for today</li>
+                    </ul>
+                    <p>The <strong>Activity Heatmap</strong> shows your note-taking activity over the last 12 weeks. Darker squares indicate more notes on that day. Hover over any square to see the exact count.</p>
+                </div>
+            </div>
+
+            <div class="help-section" id="dashboard-countdown">
+                <h3 class="section-title">Coming Up (Countdown)</h3>
+                <div class="section-content">
+                    <p>The Coming Up section shows upcoming calendar events with a countdown in days:</p>
+                    <ul>
+                        <li>Events marked "Show on dashboard" in the Calendar appear here</li>
+                        <li>Green badge = tomorrow, Orange badge = 1 day away</li>
+                        <li>Shows date and time for each event</li>
+                        <li>Displays up to 4 upcoming events</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">To hide an event from the countdown, edit it in Calendar and uncheck "Show on dashboard".</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== NOTES ==================== -->
+        <div class="main-section" id="notes">
+            <div class="main-section-header">
+                <span class="main-section-icon">&#128221;</span>
+                <h2 class="main-section-title">Notes</h2>
+            </div>
+
+            <div class="help-section" id="notes-creating">
+                <h3 class="section-title">Creating Notes</h3>
+                <div class="section-content">
+                    <p>Notes are quick text entries that can be tagged for organization:</p>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-title">Type your note</div>
+                            <div class="step-desc">Enter your text in the input area. Notes support multiple lines.</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">Add tags (optional)</div>
+                            <div class="step-desc">Include #tags anywhere in your text, like #work or #personal/fitness. Click suggested tags to insert them.</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">Post the note</div>
+                            <div class="step-desc">Click "Add Note" or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</div>
+                        </div>
+                    </div>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">Notes support Markdown formatting. Use **bold**, *italic*, and - bullet lists.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="notes-tags">
+                <h3 class="section-title">Tags & Filtering</h3>
+                <div class="section-content">
+                    <p>Tags help you organize and find notes:</p>
+                    <ul>
+                        <li><strong>Creating tags:</strong> Type # followed by your tag name (e.g., #meeting, #idea/product)</li>
+                        <li><strong>Hierarchical tags:</strong> Use slashes for nested tags like #work/meeting or #goal/fitness</li>
+                        <li><strong>Tag suggestions:</strong> Previously used tags appear as clickable chips above the input</li>
+                        <li><strong>Filtering:</strong> Click any tag chip in the filter bar or on a note to show only notes with that tag</li>
+                        <li><strong>Search:</strong> Use the search box to find notes containing specific text</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="notes-checklists">
+                <h3 class="section-title">Checklists</h3>
+                <div class="section-content">
+                    <p>Create interactive checklists within your notes:</p>
+                    <ul>
+                        <li><strong>Unchecked item:</strong> Type <code>[ ]</code> followed by your task text</li>
+                        <li><strong>Checked item:</strong> Type <code>[x]</code> for completed items</li>
+                        <li><strong>Quick insert:</strong> Click the "Checkbox" button in the format toolbar</li>
+                        <li><strong>Toggle:</strong> Click any checkbox to toggle its state - changes save automatically</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Example</div>
+                        <div class="tip-box-content">
+                            <code>[ ] Buy groceries</code><br>
+                            <code>[x] Send email</code><br>
+                            <code>[ ] Review document</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="notes-reminders">
+                <h3 class="section-title">Reminders</h3>
+                <div class="section-content">
+                    <p>Set reminders on notes to surface them at the right time:</p>
+
+                    <p><strong>Inline @reminders (Recommended):</strong></p>
+                    <p>Type <kbd>@</kbd> followed by a time expression anywhere in your note:</p>
+                    <ul>
+                        <li><code>@today</code>, <code>@tomorrow</code>, <code>@nextweek</code> - Relative days (9 AM default)</li>
+                        <li><code>@monday</code>, <code>@tuesday</code>, etc. - Next occurrence of that day</li>
+                        <li><code>@3pm</code>, <code>@10:30am</code> - Specific time today</li>
+                        <li><code>@tomorrow@3pm</code> - Date and time combined</li>
+                        <li><code>@1h</code>, <code>@30m</code>, <code>@3d</code> - Relative time (hours, minutes, days)</li>
+                        <li><code>@jan25</code>, <code>@1/25</code> - Specific dates</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">Type <kbd>@</kbd> to see autocomplete suggestions. Use arrow keys and Enter to select.</div>
+                    </div>
+
+                    <p style="margin-top: 1rem;"><strong>Manual date picker:</strong></p>
+                    <ul>
+                        <li>Use the date/time picker below the note input for precise control</li>
+                        <li>Inline @reminders take priority over the picker</li>
+                    </ul>
+
+                    <p style="margin-top: 1rem;"><strong>Reminder badges:</strong> Notes with reminders show colored badges:</p>
+                    <ul>
+                        <li><span style="color: var(--sage);">Green</span> - Due today or now</li>
+                        <li><span style="color: var(--gold);">Yellow</span> - Upcoming</li>
+                        <li><span style="color: var(--terracotta);">Red</span> - Overdue</li>
+                    </ul>
+
+                    <p style="margin-top: 1rem;"><strong>Other options:</strong></p>
+                    <ul>
+                        <li><strong>Filter by reminders:</strong> Use the "With Reminders" smart folder</li>
+                        <li><strong>Clear reminder:</strong> Click the x next to the reminder input, or remove the @mention from the note</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="notes-organizing">
+                <h3 class="section-title">Organizing Notes</h3>
+                <div class="section-content">
+                    <p>Several features help you organize your notes:</p>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-card-title">Pin</div>
+                            <div class="feature-card-desc">Pinned notes stay at the top of the list.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Star</div>
+                            <div class="feature-card-desc">Mark important notes for quick reference.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Color Labels</div>
+                            <div class="feature-card-desc">Add a colored border (red, orange, yellow, green, blue, purple, pink).</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card-title">Archive</div>
+                            <div class="feature-card-desc">Hide old notes without deleting them.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="notes-editing">
+                <h3 class="section-title">Editing & Deleting</h3>
+                <div class="section-content">
+                    <p>Each note has action buttons in the top-right corner:</p>
+                    <ul>
+                        <li><strong>Edit:</strong> Click to load the note into the input field. Modify the text, then click "Update Note" to save. Click "Cancel" to discard changes.</li>
+                        <li><strong>Delete:</strong> Permanently remove the note (with confirmation)</li>
+                        <li><strong>Pin/Star/Color/Archive:</strong> Quick actions for organization</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">When editing, the "Post Entry" button changes to "Update Note" and a Cancel button appears. Tags are automatically re-extracted when you save.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== GOALS ==================== -->
+        <div class="main-section" id="goals">
+            <div class="main-section-header">
+                <span class="main-section-icon">&#127919;</span>
+                <h2 class="main-section-title">Goals</h2>
+            </div>
+
+            <div class="help-section" id="goals-types">
+                <h3 class="section-title">Goal Types</h3>
+                <div class="section-content">
+                    <p>Choose the right goal type for what you want to achieve:</p>
+                    <div class="goal-types">
+                        <div class="goal-type-card">
+                            <div class="goal-type-icon">&#128260;</div>
+                            <div class="goal-type-name">Habit</div>
+                            <div class="goal-type-desc">Track recurring activities. Shows streak and weekly progress.</div>
+                        </div>
+                        <div class="goal-type-card">
+                            <div class="goal-type-icon">&#127919;</div>
+                            <div class="goal-type-name">Outcome</div>
+                            <div class="goal-type-desc">Track progress toward a numeric target (e.g., save $1000).</div>
+                        </div>
+                        <div class="goal-type-card">
+                            <div class="goal-type-icon">&#128205;</div>
+                            <div class="goal-type-name">Milestone</div>
+                            <div class="goal-type-desc">Check off steps toward a larger goal.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="goals-creating">
+                <h3 class="section-title">Creating Goals</h3>
+                <div class="section-content">
+                    <p>Click "+ Add Goal" to create a new goal:</p>
+                    <p><strong>Start from a Template:</strong></p>
+                    <ul>
+                        <li>Choose from pre-built templates like Daily Exercise, Reading Habit, Savings Target, or Project Launch</li>
+                        <li>Filter templates by type: Habits, Outcomes, or Milestones</li>
+                        <li>Select a template to auto-fill the form, or choose "Blank" to start fresh</li>
+                    </ul>
+                    <p><strong>Goal fields:</strong></p>
+                    <ul>
+                        <li><strong>Name:</strong> A clear, actionable name for your goal</li>
+                        <li><strong>Linked Tag:</strong> Connect to a #tag in your notes (e.g., #goal/fitness)</li>
+                        <li><strong>Type:</strong> Choose Habit, Outcome, or Milestone</li>
+                        <li><strong>Color:</strong> Pick a color for visual organization</li>
+                    </ul>
+                    <p><strong>Type-specific fields:</strong></p>
+                    <ul>
+                        <li><strong>Habit:</strong> Set frequency (daily/weekly) and target times per week</li>
+                        <li><strong>Outcome:</strong> Set current value, target value, unit, and optional deadline</li>
+                        <li><strong>Milestone:</strong> Add individual milestones to check off</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="goals-tracking">
+                <h3 class="section-title">Tracking Progress</h3>
+                <div class="section-content">
+                    <p>Each goal type tracks progress differently:</p>
+                    <ul>
+                        <li><strong>Habits:</strong> Shows day streak (fire emoji indicates streak length), mini heatmap of last 14 days, and weekly completion count</li>
+                        <li><strong>Outcomes:</strong> Shows progress bar toward target. Click "Update Progress" to log new values</li>
+                        <li><strong>Milestones:</strong> Click checkboxes to mark milestones complete. Shows completion percentage</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">For habits, click "Quick Log" to open a modal and quickly add a note. The goal's linked tag is automatically added. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to post.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="goals-streaks">
+                <h3 class="section-title">Streak Milestones</h3>
+                <div class="section-content">
+                    <p>Habit goals celebrate your consistency with streak milestones:</p>
+                    <ul>
+                        <li><strong>7 days:</strong> 1 Week Warrior</li>
+                        <li><strong>14 days:</strong> 2 Week Champion</li>
+                        <li><strong>30 days:</strong> Month Master</li>
+                        <li><strong>60 days:</strong> Diamond Dedication</li>
+                        <li><strong>90 days:</strong> Royal Commitment</li>
+                        <li><strong>100 days:</strong> Century Legend</li>
+                        <li><strong>365 days:</strong> Year Champion</li>
+                    </ul>
+                    <p>When you reach a milestone, a celebration modal appears. Earned badges display on your habit cards, and upcoming milestones are shown faded.</p>
+                </div>
+            </div>
+
+            <div class="help-section" id="goals-notes-link">
+                <h3 class="section-title">Notes Integration</h3>
+                <div class="section-content">
+                    <p>Goals can link to your notes via tags:</p>
+                    <ul>
+                        <li>Set a "Linked Tag" when creating a goal (e.g., #goal/exercise)</li>
+                        <li>When you create notes with that tag, they count toward the goal</li>
+                        <li>Habit goals automatically calculate streaks from tagged notes</li>
+                        <li>Click "View related notes" on any goal to see all notes with that tag</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== CALENDAR ==================== -->
+        <div class="main-section" id="calendar">
+            <div class="main-section-header">
+                <span class="main-section-icon">&#128197;</span>
+                <h2 class="main-section-title">Calendar</h2>
+            </div>
+
+            <div class="help-section" id="calendar-adding">
+                <h3 class="section-title">Adding Events</h3>
+                <div class="section-content">
+                    <p>Two ways to add events:</p>
+                    <p><strong>Quick Add Form:</strong></p>
+                    <ul>
+                        <li>Enter event title in the text field</li>
+                        <li>Select a date using the date picker</li>
+                        <li>Set time (optional) - events sort by time</li>
+                        <li>Choose repeat option (for recurring events)</li>
+                        <li>Click "Add" or press <kbd>Enter</kbd></li>
+                    </ul>
+                    <p><strong>Click to Select:</strong></p>
+                    <ul>
+                        <li>Click any day on the calendar to select it</li>
+                        <li>The date fills into the quick add form</li>
+                        <li>Type your event and press <kbd>Enter</kbd></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="calendar-recurring">
+                <h3 class="section-title">Recurring Events</h3>
+                <div class="section-content">
+                    <p>Create events that repeat automatically:</p>
+                    <p><strong>Repeat Options:</strong></p>
+                    <ul>
+                        <li><strong>Daily</strong> - Every day</li>
+                        <li><strong>Weekly</strong> - Same day each week</li>
+                        <li><strong>Every 2 weeks</strong> - Biweekly</li>
+                        <li><strong>Monthly</strong> - Same date each month</li>
+                        <li><strong>Yearly</strong> - Same date each year</li>
+                    </ul>
+                    <p><strong>Visual indicator:</strong> Recurring events show a repeat icon.</p>
+                    <p><strong>Deleting recurring events:</strong></p>
+                    <ul>
+                        <li>Click the delete button on a recurring event to see delete options</li>
+                        <li>"This occurrence only" - Removes just that date</li>
+                        <li>"All occurrences" - Deletes the entire recurring series</li>
+                    </ul>
+                    <p><strong>Editing:</strong> Click a recurring event to edit. Changes apply to all occurrences.</p>
+                </div>
+            </div>
+
+            <div class="help-section" id="calendar-multiday">
+                <h3 class="section-title">Multi-Day Events</h3>
+                <div class="section-content">
+                    <p>Create events spanning multiple days:</p>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-title">Click and hold on start date</div>
+                            <div class="step-desc">Press down on the first day of your event.</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">Drag to end date</div>
+                            <div class="step-desc">While holding, move to the last day. Selected days will be highlighted.</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">Release and name</div>
+                            <div class="step-desc">Let go and enter the event title when prompted.</div>
+                        </div>
+                    </div>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">If you've already typed a title in the quick add form, it's used automatically for multi-day events.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="calendar-editing">
+                <h3 class="section-title">Editing & Deleting Events</h3>
+                <div class="section-content">
+                    <p><strong>Editing:</strong> Click any event to open the edit modal:</p>
+                    <ul>
+                        <li>Change title, date, or time</li>
+                        <li>Toggle "Show on dashboard" to control countdown visibility</li>
+                        <li>Click Save or press <kbd>Enter</kbd> to confirm</li>
+                        <li>Press <kbd>Esc</kbd> or click Cancel to discard changes</li>
+                    </ul>
+                    <p><strong>Deleting:</strong> Click the delete button on any event, then confirm in the dialog.</p>
+                </div>
+            </div>
+
+            <div class="help-section" id="calendar-colors">
+                <h3 class="section-title">Event Colors</h3>
+                <div class="section-content">
+                    <p>Color-code your events for better visual organization:</p>
+                    <ul>
+                        <li><strong>Quick add:</strong> Select a color from the dropdown when adding a new event</li>
+                        <li><strong>Edit modal:</strong> Click color swatches to change an existing event's color</li>
+                        <li><strong>Available colors:</strong> Red, Orange, Yellow, Green, Blue, Purple (default), Pink</li>
+                    </ul>
+                    <p>Events display with their selected color on the calendar grid, making it easy to identify different types of events at a glance.</p>
+                </div>
+            </div>
+
+            <div class="help-section" id="calendar-notes">
+                <h3 class="section-title">Notes Integration</h3>
+                <div class="section-content">
+                    <p>The calendar shows which dates have notes:</p>
+                    <ul>
+                        <li>A badge with a number appears on dates with notes</li>
+                        <li>Click the badge to view all notes from that day</li>
+                        <li>Notes display with time, text, and tags</li>
+                        <li>Press <kbd>Esc</kbd> to close the notes modal</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="calendar-navigation">
+                <h3 class="section-title">Navigation & Views</h3>
+                <div class="section-content">
+                    <ul>
+                        <li><strong>Prev/Next:</strong> Navigate between months</li>
+                        <li><strong>Today:</strong> Jump to current month</li>
+                        <li><strong>Mouse scroll:</strong> Scroll on the calendar to change months</li>
+                        <li><strong>Week numbers:</strong> Left column shows ISO week numbers</li>
+                        <li><strong>Responsive:</strong> Shows 1-3 months based on screen width</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== REPORTS ==================== -->
+        <div class="main-section" id="reports">
+            <div class="main-section-header">
+                <span class="main-section-icon">&#128202;</span>
+                <h2 class="main-section-title">Reports</h2>
+            </div>
+
+            <div class="help-section" id="reports-generating">
+                <h3 class="section-title">Generating Reports</h3>
+                <div class="section-content">
+                    <p>Reports automatically compile your notes by date range:</p>
+                    <ul>
+                        <li><strong>This Week:</strong> Monday through Sunday of current week</li>
+                        <li><strong>Last Week:</strong> Previous Monday through Sunday</li>
+                        <li><strong>Custom Range:</strong> Select any start and end date</li>
+                    </ul>
+                    <p>Reports show:</p>
+                    <ul>
+                        <li>Total notes, categories, and topics</li>
+                        <li>Daily activity bar chart</li>
+                        <li>Tag cloud with frequencies</li>
+                        <li>All notes grouped by tag</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="reports-filtering">
+                <h3 class="section-title">Tag Filtering</h3>
+                <div class="section-content">
+                    <p>Focus on specific topics:</p>
+                    <ul>
+                        <li>Click any tag in the tag cloud or on a note to filter</li>
+                        <li>Only notes with that tag are shown</li>
+                        <li>Click the same tag again or "Clear Filter" to show all</li>
+                        <li>Stats and charts update to reflect the filtered view</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section" id="reports-ai">
+                <h3 class="section-title">AI Summary</h3>
+                <div class="section-content">
+                    <p>Generate an AI-powered summary of your week:</p>
+                    <ul>
+                        <li>Click "Generate Summary" in the AI Summary section</li>
+                        <li>The AI analyzes your notes and creates a concise summary</li>
+                        <li>Highlights key themes, accomplishments, and patterns</li>
+                        <li>Requires ANTHROPIC_API_KEY to be configured</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Tip</div>
+                        <div class="tip-box-content">Click "Regenerate" to get a fresh summary if the first one doesn't capture everything.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section" id="reports-copy">
+                <h3 class="section-title">Copying Reports</h3>
+                <div class="section-content">
+                    <p>Share your report:</p>
+                    <ul>
+                        <li>Click "Copy Report" to copy plain text to clipboard</li>
+                        <li>Formatted with section headers and timestamps</li>
+                        <li>Paste into email, documents, or chat</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== GENERAL ==================== -->
+        <div class="main-section" id="general">
+            <div class="main-section-header">
+                <span class="main-section-icon">&#9881;</span>
+                <h2 class="main-section-title">General</h2>
+            </div>
+
+            <div class="help-section" id="general-shortcuts">
+                <h3 class="section-title">Keyboard Shortcuts</h3>
+                <div class="section-content">
+                    <table class="shortcut-table">
+                        <thead>
+                            <tr>
+                                <th>Shortcut</th>
+                                <th>Action</th>
+                                <th>Where</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td>
+                                <td>Post note</td>
+                                <td>Notes, Dashboard</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Enter</kbd></td>
+                                <td>Add event / Save edit</td>
+                                <td>Calendar</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Esc</kbd></td>
+                                <td>Close modal</td>
+                                <td>All pages</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="help-section" id="general-data">
+                <h3 class="section-title">Data Storage</h3>
+                <div class="section-content">
+                    <p>Your data is stored on the server:</p>
+                    <ul>
+                        <li>Notes, goals, and events sync across devices</li>
+                        <li>Data is saved in JSON files on the server</li>
+                        <li>No account required - accessible from any device on your network</li>
+                    </ul>
+                    <div class="tip-box">
+                        <div class="tip-box-title">Note</div>
+                        <div class="tip-box-content">This app is designed for personal/local use. Don't expose it to the public internet without adding authentication.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="help-footer">
+            Last updated: January 2026
+        </div>
+    </div>
+</body>
+</html>

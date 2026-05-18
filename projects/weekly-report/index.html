@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Report - Auto-Generated</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Karla:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #faf8f3;
+            --warm-white: #f5f2eb;
+            --paper: #fffef9;
+            --ink: #1a1715;
+            --ink-light: #3d3835;
+            --ink-muted: #6b6560;
+            --ink-faded: #9c9590;
+            --terracotta: #c45d35;
+            --terracotta-light: #e8c4b8;
+            --sage: #7d9575;
+            --sage-light: #d4e0d1;
+            --gold: #c9a962;
+            --gold-light: #f5ecd6;
+            --border: rgba(26, 23, 21, 0.08);
+            --border-strong: rgba(26, 23, 21, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Karla', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Paper texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--paper);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(26, 23, 21, 0.04);
+        }
+
+        .navbar-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.2s;
+            letter-spacing: -0.01em;
+        }
+
+        .navbar-brand:hover {
+            color: var(--terracotta);
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: var(--ink-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.875rem;
+            border-radius: 6px;
+        }
+
+        .navbar-link:hover {
+            color: var(--ink);
+            background: var(--warm-white);
+        }
+
+        .navbar-link.active {
+            color: var(--paper);
+            font-weight: 600;
+            background: var(--ink);
+        }
+
+        .navbar-icon {
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1rem 2rem 1rem;
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .page-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2.25rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: var(--ink-muted);
+            font-weight: 400;
+        }
+
+        /* Controls */
+        .controls {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(26, 23, 21, 0.04);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Karla', sans-serif;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--warm-white);
+            color: var(--ink-light);
+        }
+
+        .btn:hover {
+            background: var(--cream);
+            border-color: var(--ink-muted);
+            transform: translateY(-1px);
+        }
+
+        .btn.active {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+            box-shadow: 0 2px 6px rgba(26, 23, 21, 0.15);
+        }
+
+        .date-range {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+
+        .date-input {
+            flex: 1;
+            padding: 0.5rem 0.875rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            color: var(--ink);
+            font-size: 0.85rem;
+            font-family: 'Karla', sans-serif;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px var(--sage-light);
+        }
+
+        /* Report Output */
+        .report-container {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(26, 23, 21, 0.06);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .btn-copy {
+            background: var(--terracotta);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Karla', sans-serif;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(196, 93, 53, 0.25);
+        }
+
+        .btn-copy:hover {
+            background: #b5522e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(196, 93, 53, 0.3);
+        }
+
+        .report-content {
+            color: var(--ink-light);
+            line-height: 1.7;
+            font-size: 0.9rem;
+        }
+
+        .report-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--terracotta);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .note-item {
+            background: var(--warm-white);
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--sage);
+            transition: box-shadow 0.2s;
+        }
+
+        .note-item:hover {
+            box-shadow: 0 2px 8px rgba(26, 23, 21, 0.06);
+        }
+
+        .note-date {
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+            margin-bottom: 0.35rem;
+            font-weight: 500;
+        }
+
+        .note-text {
+            color: var(--ink-light);
+            line-height: 1.6;
+        }
+
+        .note-tags {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .note-tag {
+            background: var(--gold-light);
+            color: var(--ink-light);
+            padding: 0.25rem 0.65rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid rgba(201, 169, 98, 0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .note-tag:hover {
+            background: var(--gold);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--ink-faded);
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--ink-muted);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--warm-white);
+            padding: 1.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .stat-card:nth-child(1) {
+            border-left: 4px solid var(--sage);
+        }
+
+        .stat-card:nth-child(2) {
+            border-left: 4px solid var(--terracotta);
+        }
+
+        .stat-card:nth-child(3) {
+            border-left: 4px solid var(--gold);
+        }
+
+        .stat-card:nth-child(4) {
+            border-left: 4px solid var(--ink-muted);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 23, 21, 0.08);
+        }
+
+        .stat-icon {
+            font-size: 1.35rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-value {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1;
+            margin-bottom: 0.35rem;
+        }
+
+        .stat-card:nth-child(1) .stat-value { color: var(--sage); }
+        .stat-card:nth-child(2) .stat-value { color: var(--terracotta); }
+        .stat-card:nth-child(3) .stat-value { color: var(--gold); }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        /* Open Tasks stat highlight */
+        .stat-card.has-tasks {
+            background: var(--terracotta-light);
+            border-color: var(--terracotta);
+            border-left: 4px solid var(--terracotta);
+        }
+
+        .stat-card.has-tasks .stat-value {
+            color: var(--terracotta);
+        }
+
+        /* Incomplete Tasks Section */
+        .incomplete-tasks-section {
+            background: linear-gradient(135deg, var(--terracotta-light) 0%, var(--gold-light) 100%);
+            border: 1px solid rgba(196, 93, 53, 0.2);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-icon {
+            font-size: 1.25rem;
+        }
+
+        .section-header .section-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink);
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .task-count {
+            font-size: 0.8rem;
+            color: var(--terracotta);
+            font-weight: 600;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--paper);
+            border-radius: 8px;
+            transition: box-shadow 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .task-item:hover {
+            box-shadow: 0 2px 8px rgba(26, 23, 21, 0.06);
+        }
+
+        .task-checkbox {
+            color: var(--terracotta);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--ink-light);
+            line-height: 1.5;
+        }
+
+        .task-tags {
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+            flex-shrink: 0;
+        }
+
+        /* Activity Timeline */
+        .activity-timeline {
+            background: var(--warm-white);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .timeline-bars {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+            height: 100px;
+            padding: 0.75rem 0;
+        }
+
+        .timeline-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--sage) 0%, #5a7a52 100%);
+            border-radius: 6px 6px 0 0;
+            position: relative;
+            transition: all 0.2s;
+            cursor: pointer;
+            min-height: 20px;
+        }
+
+        .timeline-bar:hover {
+            opacity: 0.85;
+            transform: translateY(-3px);
+        }
+
+        .timeline-bar-label {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--ink-faded);
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .timeline-bar-value {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--sage);
+        }
+
+        /* Tag Cloud */
+        .tag-cloud {
+            background: var(--warm-white);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .tag-cloud-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 1rem;
+        }
+
+        .tag-cloud-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .tag-cloud-item {
+            background: var(--paper);
+            color: var(--ink-light);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-strong);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .tag-cloud-item:hover {
+            transform: scale(1.08);
+            background: var(--gold);
+            color: white;
+            border-color: var(--gold);
+            box-shadow: 0 3px 10px rgba(201, 169, 98, 0.3);
+        }
+
+        .tag-count {
+            background: var(--sage-light);
+            color: var(--ink-light);
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+            font-weight: 700;
+        }
+
+        .tag-cloud-item.active {
+            background: var(--terracotta);
+            color: white;
+            border-color: var(--terracotta);
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(196, 93, 53, 0.35);
+        }
+
+        .tag-cloud-item.active .tag-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--gold-light);
+            border: 1px solid rgba(201, 169, 98, 0.3);
+            padding: 0.875rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--ink-light);
+        }
+
+        .filter-tag {
+            background: var(--terracotta);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-clear-filter {
+            background: var(--paper);
+            color: var(--ink-light);
+            border: 1px solid var(--border-strong);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            font-family: 'Karla', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn-clear-filter:hover {
+            background: var(--warm-white);
+            transform: translateY(-1px);
+        }
+
+        /* AI Summary */
+        .ai-summary-section {
+            background: linear-gradient(135deg, var(--sage-light) 0%, var(--warm-white) 100%);
+            border: 1px solid rgba(125, 149, 117, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.875rem;
+        }
+
+        .ai-summary-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-generate-summary {
+            background: var(--sage);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Karla', sans-serif;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(125, 149, 117, 0.3);
+        }
+
+        .btn-generate-summary:hover {
+            background: #6a8563;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(125, 149, 117, 0.4);
+        }
+
+        .btn-generate-summary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .ai-summary-content {
+            color: var(--ink-light);
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        .ai-summary-loading {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--ink-muted);
+            font-size: 0.9rem;
+        }
+
+        .ai-summary-error {
+            color: var(--terracotta);
+            font-size: 0.9rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--sage-light);
+            border-top-color: var(--sage);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="../../index.html" class="navbar-brand">My Day</a>
+            <div class="navbar-links">
+                <a href="../../index.html" class="navbar-link">
+                    <span class="navbar-icon">~</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="../notes/index.html" class="navbar-link">
+                    <span class="navbar-icon">~</span>
+                    <span>Notes</span>
+                </a>
+                <a href="../project-tracker/index.html" class="navbar-link">
+                    <span class="navbar-icon">~</span>
+                    <span>Goals</span>
+                </a>
+                <a href="../calendar-sync/index.html" class="navbar-link">
+                    <span class="navbar-icon">~</span>
+                    <span>Calendar</span>
+                </a>
+                <a href="index.html" class="navbar-link active">
+                    <span class="navbar-icon">~</span>
+                    <span>Reports</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Auto-Generated Weekly Reports</h1>
+            <p class="page-subtitle">Automatically compiled from your notes</p>
+        </div>
+
+        <div class="controls">
+            <div class="controls-grid">
+                <button class="btn active" onclick="selectWeek('current')">This Week</button>
+                <button class="btn" onclick="selectWeek('last')">Last Week</button>
+                <button class="btn" onclick="selectWeek('custom')">Custom Range</button>
+            </div>
+            <div class="date-range" id="customRange" style="display: none;">
+                <input type="date" id="startDate" class="date-input">
+                <span style="color: var(--ink-faded);">to</span>
+                <input type="date" id="endDate" class="date-input">
+                <button class="btn" onclick="generateCustomReport()">Generate</button>
+            </div>
+        </div>
+
+        <div id="reportContainer"></div>
+    </div>
+
+    <script>
+        // API base URL
+        const API_BASE = window.location.pathname.includes('/notes/public/')
+            ? '/notes/public/api'
+            : '/api';
+
+        let allNotes = [];
+        let currentMode = 'current';
+        let selectedTag = null;
+        let currentStartDate = null;
+        let currentEndDate = null;
+        let currentWeekNotes = [];
+
+        // Load notes from server
+        async function loadNotes() {
+            try {
+                const response = await fetch(`${API_BASE}/notes`);
+                if (response.ok) {
+                    allNotes = await response.json();
+                    generateReport(currentMode);
+                } else {
+                    showError('Failed to load notes from server');
+                }
+            } catch (err) {
+                console.error('Error loading notes:', err);
+                showError('Error loading notes');
+            }
+        }
+
+        function selectWeek(mode) {
+            currentMode = mode;
+
+            // Update button states
+            document.querySelectorAll('.controls-grid .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show/hide custom range
+            document.getElementById('customRange').style.display =
+                mode === 'custom' ? 'flex' : 'none';
+
+            if (mode !== 'custom') {
+                // Clear filter when changing date range
+                selectedTag = null;
+                generateReport(mode);
+            }
+        }
+
+        function generateCustomReport() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates');
+                return;
+            }
+
+            // Clear filter when changing date range
+            selectedTag = null;
+            generateReport('custom', startDate, endDate);
+        }
+
+        function generateReport(mode, customStart, customEnd) {
+            const container = document.getElementById('reportContainer');
+
+            // Calculate date range
+            let startDate, endDate;
+            const now = new Date();
+
+            // Store for summarization
+            currentStartDate = null;
+            currentEndDate = null;
+            currentWeekNotes = [];
+
+            if (mode === 'custom') {
+                startDate = customStart;
+                endDate = customEnd;
+            } else if (mode === 'current') {
+                // Current week (Monday to Sunday)
+                const day = now.getDay();
+                const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+                startDate = new Date(now.setDate(diff));
+                startDate.setHours(0, 0, 0, 0);
+                endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 6);
+                endDate.setHours(23, 59, 59, 999);
+            } else if (mode === 'last') {
+                // Last week
+                const day = now.getDay();
+                const diff = now.getDate() - day + (day === 0 ? -6 : 1) - 7;
+                startDate = new Date(now.setDate(diff));
+                startDate.setHours(0, 0, 0, 0);
+                endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 6);
+                endDate.setHours(23, 59, 59, 999);
+            }
+
+            // Filter notes by date range
+            let weekNotes = allNotes.filter(note => {
+                const noteDate = new Date(note.timestamp);
+                return noteDate >= startDate && noteDate <= endDate;
+            });
+
+            // Apply tag filter if selected
+            if (selectedTag) {
+                weekNotes = weekNotes.filter(note => note.tags.includes(selectedTag));
+            }
+
+            // Store for summarization
+            currentStartDate = startDate;
+            currentEndDate = endDate;
+            currentWeekNotes = weekNotes;
+
+            // Group notes by tags
+            const groupedByTags = {};
+            const allTags = new Set();
+
+            weekNotes.forEach(note => {
+                note.tags.forEach(tag => allTags.add(tag));
+
+                if (note.tags.length === 0) {
+                    if (!groupedByTags['#general']) groupedByTags['#general'] = [];
+                    groupedByTags['#general'].push(note);
+                } else {
+                    note.tags.forEach(tag => {
+                        if (!groupedByTags[tag]) groupedByTags[tag] = [];
+                        groupedByTags[tag].push(note);
+                    });
+                }
+            });
+
+            // Sort notes by date within each tag
+            Object.keys(groupedByTags).forEach(tag => {
+                groupedByTags[tag].sort((a, b) =>
+                    new Date(a.timestamp) - new Date(b.timestamp)
+                );
+            });
+
+            // Calculate daily activity for timeline
+            const dailyActivity = {};
+            const days = [];
+            let currentDay = new Date(startDate);
+
+            while (currentDay <= endDate) {
+                const dayKey = currentDay.toLocaleDateString('en-US', { weekday: 'short' });
+                const dateKey = currentDay.toISOString().split('T')[0];
+                days.push({ label: dayKey, date: dateKey });
+                dailyActivity[dateKey] = 0;
+                currentDay.setDate(currentDay.getDate() + 1);
+            }
+
+            weekNotes.forEach(note => {
+                const noteDate = new Date(note.timestamp).toISOString().split('T')[0];
+                if (dailyActivity[noteDate] !== undefined) {
+                    dailyActivity[noteDate]++;
+                }
+            });
+
+            const maxCount = Math.max(...Object.values(dailyActivity), 1);
+
+            // Calculate tag frequencies for tag cloud
+            const tagFrequencies = {};
+            weekNotes.forEach(note => {
+                note.tags.forEach(tag => {
+                    tagFrequencies[tag] = (tagFrequencies[tag] || 0) + 1;
+                });
+            });
+
+            const sortedTags = Object.entries(tagFrequencies)
+                .sort((a, b) => b[1] - a[1])
+                .map(([tag, count]) => ({ tag, count }));
+
+            // Extract incomplete tasks from notes (unchecked checkboxes)
+            const incompleteTasks = [];
+            weekNotes.forEach(note => {
+                const text = note.text || '';
+                const lines = text.split('\n');
+                lines.forEach(line => {
+                    const match = line.match(/^\s*[-*]?\s*\[ \]\s*(.+)/);
+                    if (match) {
+                        incompleteTasks.push({
+                            task: match[1].trim(),
+                            noteId: note.id,
+                            noteDate: note.timestamp,
+                            noteTags: note.tags || []
+                        });
+                    }
+                });
+            });
+
+            // Render report
+            const reportHTML = `
+                <div class="report-container">
+                    <div class="report-header">
+                        <div class="report-title">
+                            Week of ${formatDate(startDate)} - ${formatDate(endDate)}
+                        </div>
+                        <button class="btn-copy" onclick="copyReport()">Copy Report</button>
+                    </div>
+
+                    ${selectedTag ? `
+                        <div class="filter-bar">
+                            <div class="filter-info">
+                                <span>Filtering by tag:</span>
+                                <span class="filter-tag">${selectedTag}</span>
+                            </div>
+                            <button class="btn-clear-filter" onclick="clearFilter()">Clear Filter</button>
+                        </div>
+                    ` : ''}
+
+                    ${weekNotes.length > 0 ? `
+                        <div class="ai-summary-section">
+                            <div class="ai-summary-header">
+                                <div class="ai-summary-title">
+                                    <span>AI Summary</span>
+                                </div>
+                                <button class="btn-generate-summary" onclick="generateAISummary()" id="summaryBtn">
+                                    Generate Summary
+                                </button>
+                            </div>
+                            <div id="summaryContent" style="display: none;">
+                                <div class="ai-summary-content" id="summaryText"></div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <span class="stat-icon"></span>
+                            <div class="stat-value">${weekNotes.length}</div>
+                            <div class="stat-label">Total Notes</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon"></span>
+                            <div class="stat-value">${allTags.size}</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon"></span>
+                            <div class="stat-value">${Object.keys(groupedByTags).length}</div>
+                            <div class="stat-label">Topics</div>
+                        </div>
+                        <div class="stat-card ${incompleteTasks.length > 0 ? 'has-tasks' : ''}">
+                            <span class="stat-icon"></span>
+                            <div class="stat-value">${incompleteTasks.length}</div>
+                            <div class="stat-label">Open Tasks</div>
+                        </div>
+                    </div>
+
+                    ${incompleteTasks.length > 0 ? `
+                        <div class="incomplete-tasks-section">
+                            <div class="section-header">
+                                <span class="section-icon"></span>
+                                <span class="section-title">Incomplete Tasks</span>
+                                <span class="task-count">${incompleteTasks.length} remaining</span>
+                            </div>
+                            <div class="task-list">
+                                ${incompleteTasks.map(item => `
+                                    <div class="task-item">
+                                        <span class="task-checkbox">[ ]</span>
+                                        <span class="task-text">${escapeHtml(item.task)}</span>
+                                        ${item.noteTags.length > 0 ? `
+                                            <span class="task-tags">${item.noteTags.map(t => '#' + t).join(' ')}</span>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${weekNotes.length > 0 ? `
+                        <div class="activity-timeline">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Daily Activity</div>
+                            </div>
+                            <div class="timeline-bars">
+                                ${days.map(day => {
+                                    const count = dailyActivity[day.date];
+                                    const height = (count / maxCount) * 100;
+                                    return `
+                                        <div class="timeline-bar" style="height: ${height}%">
+                                            ${count > 0 ? `<div class="timeline-bar-value">${count}</div>` : ''}
+                                            <div class="timeline-bar-label">${day.label}</div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        ${sortedTags.length > 0 ? `
+                            <div class="tag-cloud">
+                                <div class="tag-cloud-title">Tag Overview</div>
+                                <div class="tag-cloud-items">
+                                    ${sortedTags.map(({ tag, count }) => {
+                                        const maxFreq = sortedTags[0].count;
+                                        const fontSize = 0.85 + (count / maxFreq) * 0.75;
+                                        const isActive = selectedTag === tag ? 'active' : '';
+                                        return `
+                                            <div class="tag-cloud-item ${isActive}" style="font-size: ${fontSize}rem;" onclick="filterByTag('${escapeQuotes(tag)}')">
+                                                ${tag}
+                                                <span class="tag-count">${count}</span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    ` : ''}
+
+                    <div class="report-content" id="reportContent">
+                        ${weekNotes.length === 0 ? `
+                            <div class="empty-state">
+                                No notes found for this time period
+                            </div>
+                        ` : Object.keys(groupedByTags).sort().map(tag => `
+                            <div class="report-section">
+                                <div class="section-title">${tag}</div>
+                                ${groupedByTags[tag].map(note => `
+                                    <div class="note-item">
+                                        <div class="note-date">${formatDateTime(note.timestamp)}</div>
+                                        <div class="note-text">${escapeHtml(note.text)}</div>
+                                        ${note.tags.length > 1 ? `
+                                            <div class="note-tags">
+                                                ${note.tags.filter(t => t !== tag).map(t =>
+                                                    `<span class="note-tag" onclick="filterByTag('${escapeQuotes(t)}')">${t}</span>`
+                                                ).join('')}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = reportHTML;
+        }
+
+        function copyReport() {
+            const reportContent = document.getElementById('reportContent');
+            if (!reportContent) return;
+
+            // Create plain text version
+            const sections = reportContent.querySelectorAll('.report-section');
+            let plainText = '';
+
+            const title = document.querySelector('.report-title').textContent;
+            plainText += `WEEKLY REPORT - ${title}\n\n`;
+
+            sections.forEach(section => {
+                const sectionTitle = section.querySelector('.section-title').textContent;
+                plainText += `${sectionTitle}\n${'='.repeat(sectionTitle.length)}\n\n`;
+
+                const notes = section.querySelectorAll('.note-item');
+                notes.forEach(note => {
+                    const date = note.querySelector('.note-date').textContent;
+                    const text = note.querySelector('.note-text').textContent;
+                    plainText += `[${date}] ${text}\n\n`;
+                });
+
+                plainText += '\n';
+            });
+
+            navigator.clipboard.writeText(plainText).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = originalText, 2000);
+            });
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function escapeQuotes(text) {
+            return text.replace(/'/g, "\\'");
+        }
+
+        function showError(message) {
+            const container = document.getElementById('reportContainer');
+            container.innerHTML = `
+                <div class="report-container">
+                    <div class="empty-state">${message}</div>
+                </div>
+            `;
+        }
+
+        function filterByTag(tag) {
+            if (selectedTag === tag) {
+                // If clicking the same tag, clear the filter
+                clearFilter();
+            } else {
+                selectedTag = tag;
+                generateReport(currentMode);
+            }
+        }
+
+        function clearFilter() {
+            selectedTag = null;
+            generateReport(currentMode);
+        }
+
+        async function generateAISummary() {
+            if (!currentWeekNotes || currentWeekNotes.length === 0) {
+                return;
+            }
+
+            const btn = document.getElementById('summaryBtn');
+            const contentDiv = document.getElementById('summaryContent');
+            const textDiv = document.getElementById('summaryText');
+
+            // Show loading state
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            contentDiv.style.display = 'block';
+            textDiv.innerHTML = `
+                <div class="ai-summary-loading">
+                    <div class="spinner"></div>
+                    <span>Analyzing your notes with AI...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${API_BASE}/summarize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        notes: currentWeekNotes,
+                        startDate: formatDate(currentStartDate),
+                        endDate: formatDate(currentEndDate)
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to generate summary');
+                }
+
+                const data = await response.json();
+                textDiv.innerHTML = `<div class="ai-summary-content">${escapeHtml(data.summary).replace(/\n/g, '<br>')}</div>`;
+                btn.textContent = 'Regenerate';
+            } catch (err) {
+                console.error('Summary generation error:', err);
+                textDiv.innerHTML = `
+                    <div class="ai-summary-error">
+                        ${err.message || 'Failed to generate summary. Make sure ANTHROPIC_API_KEY is configured in your .env file.'}
+                    </div>
+                `;
+                btn.textContent = 'Generate Summary';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Initialize
+        loadNotes();
+
+        // Set default dates for custom range
+        const now = new Date();
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        document.getElementById('startDate').valueAsDate = weekAgo;
+        document.getElementById('endDate').valueAsDate = now;
+    </script>
+</body>
+</html>

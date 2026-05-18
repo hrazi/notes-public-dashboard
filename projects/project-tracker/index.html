@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #faf8f3;
+            --warm-white: #f5f2eb;
+            --paper: #fffef9;
+            --ink: #1a1715;
+            --ink-light: #3d3835;
+            --ink-muted: #6b6560;
+            --ink-faded: #9c9590;
+            --terracotta: #c45d35;
+            --terracotta-light: #e8c4b8;
+            --sage: #7d9575;
+            --sage-light: #d4e0d1;
+            --gold: #c9a962;
+            --gold-light: #f5ecd6;
+            --border: rgba(26, 23, 21, 0.08);
+            --border-strong: rgba(26, 23, 21, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Karla', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Paper texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--paper);
+            border-bottom: 1px solid var(--border);
+            padding: 0.6rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(26, 23, 21, 0.04);
+        }
+        .navbar-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            letter-spacing: -0.02em;
+        }
+        .navbar-links {
+            display: flex;
+            gap: 0.2rem;
+            align-items: center;
+        }
+        .navbar-link {
+            color: var(--ink-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+        }
+        .navbar-link:hover {
+            color: var(--ink);
+            background: var(--warm-white);
+        }
+        .navbar-link.active {
+            color: var(--paper);
+            font-weight: 500;
+            background: var(--ink);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .page-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+        }
+        .add-goal-btn {
+            background: var(--terracotta);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-family: 'Karla', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(196, 93, 53, 0.2);
+        }
+        .add-goal-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(196, 93, 53, 0.25);
+        }
+
+        /* Goals Grid */
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        /* Goal Card */
+        .goal-card {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(26, 23, 21, 0.04);
+        }
+        .goal-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(26, 23, 21, 0.08);
+            border-color: var(--border-strong);
+        }
+        .goal-card.color-red { border-left: 3px solid #c45d35; }
+        .goal-card.color-orange { border-left: 3px solid #d4874a; }
+        .goal-card.color-yellow { border-left: 3px solid var(--gold); }
+        .goal-card.color-green { border-left: 3px solid var(--sage); }
+        .goal-card.color-blue { border-left: 3px solid #6b8cae; }
+        .goal-card.color-purple { border-left: 3px solid #9b7bb8; }
+        .goal-card.color-pink { border-left: 3px solid #c48b9f; }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+        .goal-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.01em;
+        }
+        .goal-tag {
+            background: var(--warm-white);
+            color: var(--ink-muted);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+        }
+        .goal-type-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .goal-type-badge.habit {
+            background: var(--sage-light);
+            color: var(--sage);
+        }
+        .goal-type-badge.outcome {
+            background: var(--terracotta-light);
+            color: var(--terracotta);
+        }
+        .goal-type-badge.milestone {
+            background: var(--gold-light);
+            color: #9a7d3d;
+        }
+
+        .goal-actions {
+            display: flex;
+            gap: 0.3rem;
+        }
+        .goal-action-btn {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            color: var(--ink-muted);
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+        .goal-action-btn:hover {
+            background: var(--cream);
+            color: var(--ink);
+            border-color: var(--border-strong);
+        }
+
+        /* Habit Card Specifics */
+        .streak-display {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+        .streak-number {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .streak-label {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+        }
+        .streak-fire {
+            font-size: 1.5rem;
+            filter: sepia(0.3) saturate(1.5);
+        }
+
+        .mini-heatmap {
+            display: flex;
+            gap: 3px;
+            margin-top: 0.75rem;
+        }
+        .mini-heatmap-day {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+        }
+        .mini-heatmap-day.active {
+            background: var(--sage);
+            border-color: var(--sage);
+        }
+        .mini-heatmap-day.today {
+            border: 2px solid var(--ink-muted);
+        }
+
+        .habit-stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+        }
+        .habit-stat-value {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* Outcome Card Specifics */
+        .progress-section {
+            margin: 1rem 0;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+        .progress-current {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--ink);
+        }
+        .progress-target {
+            color: var(--ink-faded);
+        }
+        .progress-bar {
+            height: 8px;
+            background: var(--warm-white);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage) 0%, #6b8a63 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .progress-percentage {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+            margin-top: 0.3rem;
+        }
+        .deadline-info {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            margin-top: 0.5rem;
+        }
+        .deadline-info.urgent {
+            color: var(--terracotta);
+        }
+
+        /* Milestone Card Specifics */
+        .milestones-list {
+            margin: 0.75rem 0;
+        }
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .milestone-item:last-child {
+            border-bottom: none;
+        }
+        .milestone-checkbox {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid var(--border-strong);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: var(--paper);
+        }
+        .milestone-checkbox:hover {
+            border-color: var(--sage);
+        }
+        .milestone-checkbox.checked {
+            background: var(--sage);
+            border-color: var(--sage);
+        }
+        .milestone-checkbox.checked::after {
+            content: "\2713";
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .milestone-title {
+            flex: 1;
+            color: var(--ink-light);
+        }
+        .milestone-title.completed {
+            text-decoration: line-through;
+            color: var(--ink-faded);
+        }
+        .milestone-progress {
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+            margin-top: 0.5rem;
+        }
+
+        /* Add/Edit Goal Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 23, 21, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(26, 23, 21, 0.15);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--ink-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .modal-close:hover {
+            color: var(--ink);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: var(--paper);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            color: var(--ink);
+            font-family: 'Karla', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--sage);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .color-options {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .color-option {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .color-option:hover, .color-option.selected {
+            transform: scale(1.1);
+            border-color: var(--ink);
+        }
+        .color-option.red { background: #c45d35; }
+        .color-option.orange { background: #d4874a; }
+        .color-option.yellow { background: var(--gold); }
+        .color-option.green { background: var(--sage); }
+        .color-option.blue { background: #6b8cae; }
+        .color-option.purple { background: #9b7bb8; }
+        .color-option.pink { background: #c48b9f; }
+
+        .type-options {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .type-option {
+            flex: 1;
+            padding: 0.6rem;
+            background: var(--paper);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        .type-option:hover {
+            background: var(--warm-white);
+        }
+        .type-option.selected {
+            background: var(--sage-light);
+            border-color: var(--sage);
+        }
+        .type-option-icon {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .conditional-fields {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .conditional-fields.show {
+            display: block;
+        }
+
+        .milestones-input {
+            margin-top: 0.5rem;
+        }
+        .milestone-input-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .milestone-input-row input {
+            flex: 1;
+        }
+        .add-milestone-btn {
+            background: var(--paper);
+            border: 1px dashed var(--border-strong);
+            color: var(--ink-muted);
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Karla', sans-serif;
+            font-size: 0.8rem;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+        .add-milestone-btn:hover {
+            background: var(--warm-white);
+            color: var(--ink);
+            border-color: var(--ink-muted);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        .btn-save {
+            flex: 1;
+            background: var(--terracotta);
+            color: white;
+            border: none;
+            padding: 0.7rem;
+            border-radius: 6px;
+            font-family: 'Karla', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(196, 93, 53, 0.25);
+        }
+        .btn-cancel {
+            background: var(--warm-white);
+            color: var(--ink);
+            border: 1px solid var(--border-strong);
+            padding: 0.7rem 1.2rem;
+            border-radius: 6px;
+            font-family: 'Karla', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-cancel:hover {
+            background: var(--cream);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--ink-muted);
+        }
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: grayscale(0.3);
+        }
+        .empty-state-text {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--ink-light);
+        }
+
+        /* Quick Log Button */
+        .quick-log-btn {
+            background: var(--sage-light);
+            border: 1px solid var(--sage);
+            color: var(--sage);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-family: 'Karla', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+        .quick-log-btn:hover {
+            background: var(--sage);
+            color: white;
+        }
+
+        /* Notes Link */
+        .notes-link {
+            font-size: 0.75rem;
+            color: var(--terracotta);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+        }
+        .notes-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Update Value Modal */
+        .update-modal {
+            max-width: 350px;
+        }
+        .update-input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .update-input {
+            flex: 1;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 0.75rem;
+        }
+        .update-unit {
+            color: var(--ink-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Quick Log Modal */
+        .quick-log-textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: 'Karla', sans-serif;
+            line-height: 1.5;
+        }
+
+        /* Template Selector */
+        .template-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .template-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .template-tab {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            background: var(--paper);
+            color: var(--ink-muted);
+            border: 1px solid var(--border);
+            font-family: 'Karla', sans-serif;
+            transition: all 0.2s ease;
+        }
+        .template-tab:hover, .template-tab.active {
+            background: var(--sage-light);
+            color: var(--ink);
+            border-color: var(--sage);
+        }
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+        .template-card {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .template-card:hover {
+            background: var(--warm-white);
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+        .template-card.selected {
+            background: var(--sage-light);
+            border-color: var(--sage);
+        }
+        .template-card.blank { border-style: dashed; }
+        .template-icon { font-size: 1.3rem; margin-bottom: 0.2rem; }
+        .template-name { font-size: 0.7rem; font-weight: 500; color: var(--ink); }
+        .template-category { font-size: 0.6rem; color: var(--ink-faded); }
+
+        /* Streak Milestone Badges */
+        .milestone-badges {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .milestone-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.15rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            color: var(--ink-muted);
+        }
+        .milestone-badge.earned {
+            background: var(--gold-light);
+            border-color: var(--gold);
+            color: #9a7d3d;
+        }
+        .milestone-badge.upcoming {
+            opacity: 0.4;
+        }
+        .milestone-badge-emoji { font-size: 0.8rem; }
+
+        /* Celebration Modal */
+        @keyframes celebrate {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .celebration-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(26, 23, 21, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .celebration-card {
+            background: var(--paper);
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            max-width: 320px;
+            animation: celebrate 0.5s ease-out;
+            box-shadow: 0 8px 32px rgba(26, 23, 21, 0.2);
+        }
+        .celebration-emoji { font-size: 4rem; margin-bottom: 1rem; }
+        .celebration-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .celebration-message {
+            font-size: 0.95rem;
+            color: var(--ink-light);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        .celebration-btn {
+            background: var(--gold);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-family: 'Karla', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .celebration-btn:hover { transform: scale(1.05); }
+
+        /* ==================== MOBILE STYLES ==================== */
+        @media (max-width: 768px) {
+            /* Navbar */
+            .navbar {
+                padding: 0.5rem 0.75rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .navbar-link {
+                padding: 0.5rem 0.6rem;
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .navbar-link span:not(.navbar-icon) {
+                display: none;
+            }
+
+            .navbar-icon {
+                font-size: 1.1rem;
+            }
+
+            /* Container */
+            .container {
+                padding: 1rem 0.75rem;
+            }
+
+            /* Page header */
+            .page-header {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .add-goal-btn {
+                padding: 0.75rem 1rem;
+                min-height: 44px;
+                width: 100%;
+                text-align: center;
+            }
+
+            /* Goals grid - single column */
+            .goals-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            /* Goal cards */
+            .goal-card {
+                padding: 1rem;
+            }
+
+            .goal-name {
+                font-size: 1rem;
+            }
+
+            /* Goal action buttons - touch friendly */
+            .goal-actions {
+                gap: 0.4rem;
+            }
+
+            .goal-action-btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.9rem;
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            /* Progress bar - larger touch area */
+            .progress-bar {
+                height: 10px;
+            }
+
+            /* Milestone checkboxes - larger for touch */
+            .milestone-checkbox {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+            }
+
+            .milestone-item {
+                padding: 0.75rem 0;
+                min-height: 44px;
+            }
+
+            /* Milestone badges - wrap properly */
+            .milestone-badges {
+                flex-wrap: wrap;
+                gap: 0.4rem;
+            }
+
+            .milestone-badge {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.7rem;
+            }
+
+            /* Modal - full screen */
+            .modal {
+                width: 95vw;
+                max-width: none;
+                max-height: 90vh;
+                padding: 1.25rem;
+                border-radius: 12px;
+            }
+
+            .modal-title {
+                font-size: 1.2rem;
+            }
+
+            .modal-close {
+                font-size: 1.75rem;
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            /* Form inputs */
+            .form-input, .form-select {
+                padding: 0.875rem;
+                font-size: 16px; /* Prevents iOS zoom */
+                min-height: 44px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            /* Color picker */
+            .color-options {
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+
+            .color-option {
+                width: 36px;
+                height: 36px;
+                min-width: 36px;
+            }
+
+            /* Template grid - 2 columns */
+            .template-grid {
+                grid-template-columns: repeat(2, 1fr);
+                max-height: 200px;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .template-card {
+                padding: 0.75rem;
+                min-height: 80px;
+            }
+
+            /* Habit card specifics */
+            .streak-number {
+                font-size: 2rem;
+            }
+
+            .mini-heatmap {
+                flex-wrap: wrap;
+            }
+
+            .mini-heatmap-day {
+                width: 14px;
+                height: 14px;
+            }
+
+            /* Celebration modal */
+            .celebration-card {
+                padding: 1.5rem;
+                max-width: 280px;
+                margin: 1rem;
+            }
+
+            .celebration-emoji {
+                font-size: 3rem;
+            }
+
+            .celebration-title {
+                font-size: 1.3rem;
+            }
+
+            .celebration-btn {
+                padding: 0.875rem 1.5rem;
+                min-height: 44px;
+                width: 100%;
+            }
+
+            /* Submit/cancel buttons */
+            .modal-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .modal-actions button {
+                width: 100%;
+                min-height: 44px;
+                padding: 0.875rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 1.3rem;
+            }
+
+            .goal-card {
+                padding: 0.875rem;
+            }
+
+            .goal-name {
+                font-size: 0.95rem;
+            }
+
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Detractor Button */
+        .detractor-btn {
+            background: var(--terracotta-light);
+            border: 1px solid var(--terracotta);
+            color: var(--terracotta);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-family: 'Karla', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+            margin-left: 0.5rem;
+        }
+        .detractor-btn:hover {
+            background: var(--terracotta);
+            color: white;
+        }
+
+        /* Detractor List in Modal */
+        .detractor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .detractor-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .detractor-option:hover {
+            background: var(--terracotta-light);
+            border-color: var(--terracotta);
+        }
+        .detractor-option.selected {
+            background: var(--terracotta-light);
+            border-color: var(--terracotta);
+        }
+        .detractor-count {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+        }
+
+        /* Detractor Section in Goal Card */
+        .detractors-section {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+        .detractors-title {
+            font-size: 0.75rem;
+            color: var(--terracotta);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+        .detractor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            padding: 0.25rem 0;
+        }
+        .detractor-name {
+            color: var(--ink-light);
+        }
+
+        /* Danger button */
+        .btn-danger {
+            background: var(--terracotta) !important;
+            border-color: var(--terracotta) !important;
+        }
+        .btn-danger:hover {
+            background: #a84d2d !important;
+        }
+
+        /* Streak broken indicator */
+        .streak-broken {
+            color: var(--terracotta);
+            font-size: 0.75rem;
+            font-style: italic;
+            margin-top: 0.5rem;
+        }
+
+        /* Detractor goal name in modal */
+        .detractor-goal-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="../../index.html" class="navbar-brand">My Day</a>
+            <div class="navbar-links">
+                <a href="../../index.html" class="navbar-link">
+                    <span>Dashboard</span>
+                </a>
+                <a href="../notes/index.html" class="navbar-link">
+                    <span>Notes</span>
+                </a>
+                <a href="index.html" class="navbar-link active">
+                    <span>Goals</span>
+                </a>
+                <a href="../calendar-sync/index.html" class="navbar-link">
+                    <span>Calendar</span>
+                </a>
+                <a href="../weekly-report/index.html" class="navbar-link">
+                    <span>Reports</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Goal Tracker</h1>
+            <button class="add-goal-btn" onclick="openAddGoalModal()">+ Add Goal</button>
+        </div>
+
+        <div class="goals-grid" id="goalsGrid">
+            <!-- Goals will be rendered here -->
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">&#9673;</div>
+            <div class="empty-state-text">No goals yet. Add your first goal to start tracking!</div>
+            <button class="add-goal-btn" onclick="openAddGoalModal()">+ Add Your First Goal</button>
+        </div>
+    </div>
+
+    <!-- Add/Edit Goal Modal -->
+    <div class="modal-overlay" id="goalModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Add New Goal</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="template-section" id="templateSection">
+                <label class="form-label">Start from template</label>
+                <div class="template-tabs">
+                    <button type="button" class="template-tab active" onclick="filterTemplates('all')">All</button>
+                    <button type="button" class="template-tab" onclick="filterTemplates('habit')">Habits</button>
+                    <button type="button" class="template-tab" onclick="filterTemplates('outcome')">Outcomes</button>
+                    <button type="button" class="template-tab" onclick="filterTemplates('milestone')">Milestones</button>
+                </div>
+                <div class="template-grid" id="templateGrid"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Goal Name</label>
+                <input type="text" class="form-input" id="goalName" placeholder="e.g., Exercise regularly">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Linked Tag (tracks notes with this tag)</label>
+                <input type="text" class="form-input" id="goalTag" placeholder="#goal/fitness">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Goal Type</label>
+                <div class="type-options">
+                    <div class="type-option selected" data-type="habit" onclick="selectType('habit')">
+                        <div class="type-option-icon">&#8634;</div>
+                        <div>Habit</div>
+                    </div>
+                    <div class="type-option" data-type="outcome" onclick="selectType('outcome')">
+                        <div class="type-option-icon">&#9678;</div>
+                        <div>Outcome</div>
+                    </div>
+                    <div class="type-option" data-type="milestone" onclick="selectType('milestone')">
+                        <div class="type-option-icon">&#9670;</div>
+                        <div>Milestone</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Color</label>
+                <div class="color-options">
+                    <div class="color-option red" onclick="selectColor('red')"></div>
+                    <div class="color-option orange" onclick="selectColor('orange')"></div>
+                    <div class="color-option yellow" onclick="selectColor('yellow')"></div>
+                    <div class="color-option green selected" onclick="selectColor('green')"></div>
+                    <div class="color-option blue" onclick="selectColor('blue')"></div>
+                    <div class="color-option purple" onclick="selectColor('purple')"></div>
+                    <div class="color-option pink" onclick="selectColor('pink')"></div>
+                </div>
+            </div>
+
+            <!-- Habit Fields -->
+            <div class="conditional-fields show" id="habitFields">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Frequency</label>
+                        <select class="form-select" id="habitFrequency">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target (times per week)</label>
+                        <input type="number" class="form-input" id="habitTarget" value="3" min="1" max="7">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Outcome Fields -->
+            <div class="conditional-fields" id="outcomeFields">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Current Value</label>
+                        <input type="number" class="form-input" id="outcomeCurrent" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target Value</label>
+                        <input type="number" class="form-input" id="outcomeTarget" value="10">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Unit</label>
+                        <input type="text" class="form-input" id="outcomeUnit" placeholder="kg, $, books, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Deadline (optional)</label>
+                        <input type="date" class="form-input" id="outcomeDeadline">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestone Fields -->
+            <div class="conditional-fields" id="milestoneFields">
+                <div class="form-group">
+                    <label class="form-label">Milestones</label>
+                    <div class="milestones-input" id="milestonesInput">
+                        <div class="milestone-input-row">
+                            <input type="text" class="form-input" placeholder="First milestone">
+                        </div>
+                    </div>
+                    <button type="button" class="add-milestone-btn" onclick="addMilestoneInput()">+ Add Milestone</button>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" onclick="saveGoal()">Save Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Value Modal (for outcome goals) -->
+    <div class="modal-overlay" id="updateModal">
+        <div class="modal update-modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Update Progress</h2>
+                <button class="modal-close" onclick="closeUpdateModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label" id="updateLabel">Current Value</label>
+                <div class="update-input-group">
+                    <input type="number" class="form-input update-input" id="updateValue">
+                    <span class="update-unit" id="updateUnit"></span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeUpdateModal()">Cancel</button>
+                <button class="btn-save" onclick="saveUpdate()">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Log Modal -->
+    <div class="modal-overlay" id="quickLogModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="quickLogTitle">Quick Log</h2>
+                <button class="modal-close" onclick="closeQuickLogModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Note</label>
+                <textarea class="form-input quick-log-textarea" id="quickLogText" placeholder="What did you accomplish?" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tags</label>
+                <input type="text" class="form-input" id="quickLogTags" readonly>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeQuickLogModal()">Cancel</button>
+                <button class="btn-save" onclick="saveQuickLog()">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detractor Modal -->
+    <div class="modal-overlay" id="detractorModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Log Detractor</h2>
+                <button class="modal-close" onclick="closeDetractorModal()">&times;</button>
+            </div>
+            <div id="detractorGoalName" class="detractor-goal-name"></div>
+
+            <!-- Existing detractors list -->
+            <div class="form-group">
+                <label class="form-label">Select or create a detractor:</label>
+                <div id="existingDetractors" class="detractor-list"></div>
+            </div>
+
+            <!-- New detractor form -->
+            <div class="form-group">
+                <label class="form-label">Or add new:</label>
+                <input type="text" class="form-input" id="newDetractorName" placeholder="e.g., Too busy, Got distracted">
+            </div>
+
+            <!-- Impact for outcome goals -->
+            <div class="form-group" id="detractorImpactGroup" style="display: none;">
+                <label class="form-label">Impact (amount to subtract):</label>
+                <input type="number" class="form-input" id="detractorImpact" value="1">
+            </div>
+
+            <!-- Optional note -->
+            <div class="form-group">
+                <label class="form-label">Note (optional):</label>
+                <textarea class="form-input" id="detractorNote" rows="2" placeholder="What happened?"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDetractorModal()">Cancel</button>
+                <button class="btn-save btn-danger" onclick="saveDetractor()">Log Detractor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let goals = [];
+        let notes = [];
+        let editingGoalId = null;
+        let updatingGoalId = null;
+        let selectedType = 'habit';
+        let selectedColor = 'green';
+        let detractorGoalId = null;
+        let selectedDetractorId = null;
+
+        // Goal Templates
+        const goalTemplates = [
+            // Habit Templates
+            { id: 'exercise-daily', name: 'Daily Exercise', category: 'Health', type: 'habit', tag: '#health/exercise', color: 'green', frequency: 'daily', targetPerWeek: 5 },
+            { id: 'read-books', name: 'Reading Habit', category: 'Learning', type: 'habit', tag: '#learning/reading', color: 'blue', frequency: 'daily', targetPerWeek: 4 },
+            { id: 'meditation', name: 'Daily Meditation', category: 'Wellness', type: 'habit', tag: '#wellness/meditation', color: 'purple', frequency: 'daily', targetPerWeek: 7 },
+            { id: 'journaling', name: 'Daily Journaling', category: 'Wellness', type: 'habit', tag: '#wellness/journal', color: 'pink', frequency: 'daily', targetPerWeek: 5 },
+            // Outcome Templates
+            { id: 'savings-goal', name: 'Savings Target', category: 'Finance', type: 'outcome', tag: '#finance/savings', color: 'green', currentValue: 0, targetValue: 10000, unit: '$' },
+            { id: 'weight-goal', name: 'Weight Goal', category: 'Health', type: 'outcome', tag: '#health/weight', color: 'orange', startValue: 200, currentValue: 200, targetValue: 180, unit: 'lbs' },
+            { id: 'books-read', name: 'Books to Read', category: 'Learning', type: 'outcome', tag: '#learning/books', color: 'blue', currentValue: 0, targetValue: 12, unit: 'books' },
+            // Milestone Templates
+            { id: 'project-launch', name: 'Project Launch', category: 'Work', type: 'milestone', tag: '#work/project', color: 'purple', milestones: ['Planning', 'Design', 'Development', 'Testing', 'Launch'] },
+            { id: 'learn-skill', name: 'Learn New Skill', category: 'Learning', type: 'milestone', tag: '#learning/skill', color: 'yellow', milestones: ['Research', 'Basics', 'Practice', 'Build project', 'Share knowledge'] }
+        ];
+
+        // Streak Milestones
+        const STREAK_MILESTONES = [7, 14, 30, 60, 90, 100, 365];
+        const MILESTONE_BADGES = {
+            7: { emoji: '&#127941;', name: '1 Week Warrior', color: '#cd7f32' },
+            14: { emoji: '&#129352;', name: '2 Week Champion', color: '#c0c0c0' },
+            30: { emoji: '&#129351;', name: 'Month Master', color: '#ffd700' },
+            60: { emoji: '&#128142;', name: 'Diamond Dedication', color: '#b9f2ff' },
+            90: { emoji: '&#128081;', name: 'Royal Commitment', color: '#9966cc' },
+            100: { emoji: '&#9733;', name: 'Century Legend', color: '#c9a962' },
+            365: { emoji: '&#127942;', name: 'Year Champion', color: '#ffd700' }
+        };
+
+        const API_BASE = window.location.pathname.includes('/notes/public/')
+            ? '/notes/public/api'
+            : '/api';
+
+        // Load goals from server (using projects endpoint)
+        async function loadGoals() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                if (response.ok) {
+                    const data = await response.json();
+                    // Migrate old projects to goals format
+                    goals = data.map(item => {
+                        if (item.type) return item; // Already a goal
+                        // Convert old project to goal
+                        return {
+                            id: Date.now() + Math.random(),
+                            name: item.name,
+                            type: 'milestone',
+                            tag: '',
+                            color: 'blue',
+                            milestones: [{ id: 1, title: item.name, completed: item.status === 'completed' }],
+                            createdAt: new Date().toISOString(),
+                            archived: false
+                        };
+                    });
+                    renderGoals();
+                }
+            } catch (err) {
+                console.error('Error loading goals:', err);
+            }
+        }
+
+        // Load notes to calculate progress
+        async function loadNotes() {
+            try {
+                const response = await fetch(`${API_BASE}/notes`);
+                if (response.ok) {
+                    notes = await response.json();
+                    renderGoals(); // Re-render with note data
+                    // Check for new milestones on all habit goals
+                    goals.filter(g => g.type === 'habit').forEach(checkStreakMilestones);
+                }
+            } catch (err) {
+                console.error('Error loading notes:', err);
+            }
+        }
+
+        async function saveGoals() {
+            try {
+                await fetch(`${API_BASE}/projects`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(goals)
+                });
+            } catch (err) {
+                console.error('Error saving goals:', err);
+            }
+        }
+
+        // Get notes matching a goal's tag
+        function getNotesForGoal(goal) {
+            if (!goal.tag) return [];
+            const tagLower = goal.tag.toLowerCase();
+            return notes.filter(note =>
+                note.tags && note.tags.some(t => t.toLowerCase() === tagLower)
+            );
+        }
+
+        // Calculate streak for habit
+        function calculateStreak(goal) {
+            const goalNotes = getNotesForGoal(goal);
+            if (goalNotes.length === 0) return 0;
+
+            const notesByDate = {};
+            goalNotes.forEach(note => {
+                const date = new Date(note.timestamp).toDateString();
+                notesByDate[date] = true;
+            });
+
+            let streak = 0;
+            let checkDate = new Date();
+            checkDate.setHours(0, 0, 0, 0);
+
+            // Check if streak was broken by detractor
+            if (goal.streakBrokenDate) {
+                const brokenDate = new Date(goal.streakBrokenDate);
+                brokenDate.setHours(0, 0, 0, 0);
+
+                // Only count dates AFTER the streak was broken
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                // If broken today or yesterday with no activity since, streak is 0
+                const daysSinceBroken = Math.floor((today - brokenDate) / (1000 * 60 * 60 * 24));
+
+                if (daysSinceBroken <= 1) {
+                    // Check if there's activity after the broken date
+                    let hasActivityAfter = false;
+                    for (const dateStr in notesByDate) {
+                        const noteDate = new Date(dateStr);
+                        if (noteDate > brokenDate) {
+                            hasActivityAfter = true;
+                            break;
+                        }
+                    }
+                    if (!hasActivityAfter) return 0;
+                }
+
+                // Start counting from today, but stop at broken date
+                while (notesByDate[checkDate.toDateString()]) {
+                    if (checkDate <= brokenDate) break;
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                }
+                return streak;
+            }
+
+            // Check if today or yesterday has notes
+            const todayStr = checkDate.toDateString();
+            const yesterday = new Date(checkDate);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (!notesByDate[todayStr] && !notesByDate[yesterday.toDateString()]) {
+                return 0;
+            }
+
+            if (!notesByDate[todayStr]) {
+                checkDate = yesterday;
+            }
+
+            while (notesByDate[checkDate.toDateString()]) {
+                streak++;
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+
+            return streak;
+        }
+
+        // Get last 14 days activity for mini heatmap
+        function getLast14DaysActivity(goal) {
+            const goalNotes = getNotesForGoal(goal);
+            const notesByDate = {};
+            goalNotes.forEach(note => {
+                const date = new Date(note.timestamp).toISOString().split('T')[0];
+                notesByDate[date] = true;
+            });
+
+            const days = [];
+            for (let i = 13; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                days.push({
+                    date: dateStr,
+                    active: !!notesByDate[dateStr],
+                    isToday: i === 0
+                });
+            }
+            return days;
+        }
+
+        // Get this week's count for habit (unique days, not total notes)
+        function getThisWeekCount(goal) {
+            const goalNotes = getNotesForGoal(goal);
+            const now = new Date();
+            const startOfWeek = new Date(now);
+            startOfWeek.setDate(now.getDate() - now.getDay());
+            startOfWeek.setHours(0, 0, 0, 0);
+
+            // Count unique days with notes this week
+            const uniqueDays = new Set();
+            goalNotes.forEach(note => {
+                const noteDate = new Date(note.timestamp);
+                if (noteDate >= startOfWeek) {
+                    uniqueDays.add(noteDate.toDateString());
+                }
+            });
+            return uniqueDays.size;
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('goalsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            const activeGoals = goals.filter(g => !g.archived);
+
+            if (activeGoals.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            grid.innerHTML = activeGoals.map(goal => {
+                if (goal.type === 'habit') return renderHabitCard(goal);
+                if (goal.type === 'outcome') return renderOutcomeCard(goal);
+                if (goal.type === 'milestone') return renderMilestoneCard(goal);
+                return '';
+            }).join('');
+        }
+
+        function renderHabitCard(goal) {
+            const streak = calculateStreak(goal);
+            const days = getLast14DaysActivity(goal);
+            const weekCount = getThisWeekCount(goal);
+            const target = goal.targetPerWeek || 3;
+            // Use gold-colored flame symbols
+            const fire = streak >= 7 ? '<span style="color: var(--gold);">&#9733;&#9733;&#9733;</span>' : streak >= 3 ? '<span style="color: var(--gold);">&#9733;&#9733;</span>' : streak >= 1 ? '<span style="color: var(--gold);">&#9733;</span>' : '<span style="color: var(--ink-faded);">&#9675;</span>';
+            const badges = renderMilestoneBadges(goal);
+
+            return `
+                <div class="goal-card color-${goal.color || 'green'}">
+                    <div class="goal-header">
+                        <div>
+                            <div class="goal-name">${escapeHtml(goal.name)}</div>
+                            ${goal.tag ? `<span class="goal-tag">${escapeHtml(goal.tag)}</span>` : ''}
+                        </div>
+                        <div class="goal-actions">
+                            <span class="goal-type-badge habit">Habit</span>
+                            <button class="goal-action-btn" onclick="editGoal(${goal.id})">Edit</button>
+                            <button class="goal-action-btn" onclick="deleteGoal(${goal.id})">Delete</button>
+                        </div>
+                    </div>
+                    <div class="streak-display">
+                        <span class="streak-fire">${fire}</span>
+                        <div>
+                            <div class="streak-number">${streak}</div>
+                            <div class="streak-label">day streak</div>
+                        </div>
+                    </div>
+                    ${badges ? `<div class="milestone-badges">${badges}</div>` : ''}
+                    <div class="mini-heatmap">
+                        ${days.map(d => `
+                            <div class="mini-heatmap-day ${d.active ? 'active' : ''} ${d.isToday ? 'today' : ''}"
+                                 title="${d.date}"></div>
+                        `).join('')}
+                    </div>
+                    <div class="habit-stats">
+                        <span>This week: <span class="habit-stat-value">${weekCount}/${target}</span></span>
+                        <span>Total: <span class="habit-stat-value">${getNotesForGoal(goal).length}</span> entries</span>
+                    </div>
+                    ${goal.streakBrokenDate && isStreakRecentlyBroken(goal.streakBrokenDate) ? '<div class="streak-broken">Streak broken - rebuild it!</div>' : ''}
+                    ${goal.detractors && goal.detractors.length > 0 ? `
+                        <div class="detractors-section">
+                            <div class="detractors-title">Recent Detractors</div>
+                            ${goal.detractors.slice(0, 3).map(d => `
+                                <div class="detractor-item">
+                                    <span class="detractor-name">${escapeHtml(d.name)}</span>
+                                    <span>${d.logs?.length || 0}x</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${goal.tag ? `<a href="../../index.html" class="notes-link">View related notes</a>` : ''}
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <button class="quick-log-btn" style="margin: 0;" onclick="quickLog('${goal.tag}')">+ Quick Log</button>
+                        <button class="detractor-btn" style="margin: 0;" onclick="openDetractorModal(${goal.id})">- Detractor</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Check if streak was broken recently (within last 7 days)
+        function isStreakRecentlyBroken(brokenDateStr) {
+            const brokenDate = new Date(brokenDateStr);
+            const today = new Date();
+            const daysSince = Math.floor((today - brokenDate) / (1000 * 60 * 60 * 24));
+            return daysSince <= 7;
+        }
+
+        function renderOutcomeCard(goal) {
+            const current = goal.currentValue || 0;
+            const target = goal.targetValue || 100;
+            const start = goal.startValue !== undefined ? goal.startValue : 0;
+            const unit = goal.unit || '';
+
+            // Calculate percentage - handle both increasing and decreasing goals
+            let percentage;
+            const isDecreasing = start > target; // e.g., weight loss: 200 -> 180
+            if (isDecreasing) {
+                // Decreasing goal: progress = how much we've decreased / total decrease needed
+                const totalChange = start - target;
+                const currentChange = start - current;
+                percentage = totalChange > 0 ? Math.min(100, Math.max(0, Math.round((currentChange / totalChange) * 100))) : 0;
+            } else {
+                // Increasing goal: progress = how much we've increased / total increase needed
+                const totalChange = target - start;
+                const currentChange = current - start;
+                percentage = totalChange > 0 ? Math.min(100, Math.max(0, Math.round((currentChange / totalChange) * 100))) : 0;
+            }
+
+            let deadlineText = '';
+            if (goal.deadline) {
+                const deadline = new Date(goal.deadline);
+                const now = new Date();
+                const daysLeft = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+                if (daysLeft < 0) {
+                    deadlineText = `<span class="deadline-info urgent">${Math.abs(daysLeft)} days overdue</span>`;
+                } else if (daysLeft <= 7) {
+                    deadlineText = `<span class="deadline-info urgent">${daysLeft} days left</span>`;
+                } else {
+                    deadlineText = `<span class="deadline-info">${daysLeft} days left</span>`;
+                }
+            }
+
+            // Display format: for decreasing goals show "current -> target", for increasing show "current / target"
+            const progressDisplay = isDecreasing
+                ? `<span class="progress-current">${current} ${unit}</span><span class="progress-target"> &rarr; ${target} ${unit}</span>`
+                : `<span class="progress-current">${current} ${unit}</span><span class="progress-target">/ ${target} ${unit}</span>`;
+
+            return `
+                <div class="goal-card color-${goal.color || 'blue'}">
+                    <div class="goal-header">
+                        <div>
+                            <div class="goal-name">${escapeHtml(goal.name)}</div>
+                            ${goal.tag ? `<span class="goal-tag">${escapeHtml(goal.tag)}</span>` : ''}
+                        </div>
+                        <div class="goal-actions">
+                            <span class="goal-type-badge outcome">Outcome</span>
+                            <button class="goal-action-btn" onclick="editGoal(${goal.id})">Edit</button>
+                            <button class="goal-action-btn" onclick="deleteGoal(${goal.id})">Delete</button>
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            ${progressDisplay}
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="progress-percentage">${percentage}% complete</div>
+                        ${deadlineText}
+                    </div>
+                    ${goal.detractors && goal.detractors.length > 0 ? `
+                        <div class="detractors-section">
+                            <div class="detractors-title">Recent Detractors</div>
+                            ${goal.detractors.slice(0, 3).map(d => `
+                                <div class="detractor-item">
+                                    <span class="detractor-name">${escapeHtml(d.name)}</span>
+                                    <span>-${d.impact || 1} (${d.logs?.length || 0}x)</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${goal.tag ? `<a href="../../index.html" class="notes-link">View related notes</a>` : ''}
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <button class="quick-log-btn" style="margin: 0;" onclick="openUpdateModal(${goal.id})">Update Progress</button>
+                        <button class="detractor-btn" style="margin: 0;" onclick="openDetractorModal(${goal.id})">- Detractor</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMilestoneCard(goal) {
+            const milestones = goal.milestones || [];
+            const completed = milestones.filter(m => m.completed).length;
+            const total = milestones.length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            return `
+                <div class="goal-card color-${goal.color || 'purple'}">
+                    <div class="goal-header">
+                        <div>
+                            <div class="goal-name">${escapeHtml(goal.name)}</div>
+                            ${goal.tag ? `<span class="goal-tag">${escapeHtml(goal.tag)}</span>` : ''}
+                        </div>
+                        <div class="goal-actions">
+                            <span class="goal-type-badge milestone">Milestone</span>
+                            <button class="goal-action-btn" onclick="editGoal(${goal.id})">Edit</button>
+                            <button class="goal-action-btn" onclick="deleteGoal(${goal.id})">Delete</button>
+                        </div>
+                    </div>
+                    <div class="milestones-list">
+                        ${milestones.map(m => `
+                            <div class="milestone-item">
+                                <div class="milestone-checkbox ${m.completed ? 'checked' : ''}"
+                                     onclick="toggleMilestone(${goal.id}, ${m.id})"></div>
+                                <span class="milestone-title ${m.completed ? 'completed' : ''}">${escapeHtml(m.title)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="milestone-progress">${completed}/${total} milestones (${percentage}%)</div>
+                    ${goal.tag ? `<a href="../../index.html" class="notes-link">View related notes</a>` : ''}
+                </div>
+            `;
+        }
+
+        async function toggleMilestone(goalId, milestoneId) {
+            const goal = goals.find(g => g.id === goalId);
+            if (!goal) return;
+
+            const milestone = goal.milestones.find(m => m.id === milestoneId);
+            if (milestone) {
+                milestone.completed = !milestone.completed;
+                await saveGoals();
+                renderGoals();
+            }
+        }
+
+        function openAddGoalModal() {
+            editingGoalId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Goal';
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalTag').value = '#goal/';
+            selectType('habit');
+            selectColor('green');
+            document.getElementById('habitTarget').value = '3';
+            document.getElementById('outcomeCurrent').value = '0';
+            document.getElementById('outcomeTarget').value = '10';
+            document.getElementById('outcomeUnit').value = '';
+            document.getElementById('outcomeDeadline').value = '';
+            document.getElementById('milestonesInput').innerHTML = `
+                <div class="milestone-input-row">
+                    <input type="text" class="form-input" placeholder="First milestone">
+                </div>
+            `;
+            // Show templates when adding new goal
+            document.getElementById('templateSection').style.display = 'block';
+            renderTemplates('all');
+            document.getElementById('goalModal').classList.add('show');
+        }
+
+        function editGoal(id) {
+            const goal = goals.find(g => g.id === id);
+            if (!goal) return;
+
+            editingGoalId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Goal';
+            document.getElementById('goalName').value = goal.name;
+            document.getElementById('goalTag').value = goal.tag || '';
+            selectType(goal.type);
+            selectColor(goal.color || 'green');
+
+            if (goal.type === 'habit') {
+                document.getElementById('habitFrequency').value = goal.frequency || 'daily';
+                document.getElementById('habitTarget').value = goal.targetPerWeek || 3;
+            } else if (goal.type === 'outcome') {
+                document.getElementById('outcomeCurrent').value = goal.currentValue || 0;
+                document.getElementById('outcomeTarget').value = goal.targetValue || 10;
+                document.getElementById('outcomeUnit').value = goal.unit || '';
+                document.getElementById('outcomeDeadline').value = goal.deadline || '';
+            } else if (goal.type === 'milestone') {
+                const milestonesHtml = (goal.milestones || []).map(m => `
+                    <div class="milestone-input-row">
+                        <input type="text" class="form-input" value="${escapeHtml(m.title)}">
+                    </div>
+                `).join('') || `<div class="milestone-input-row"><input type="text" class="form-input" placeholder="First milestone"></div>`;
+                document.getElementById('milestonesInput').innerHTML = milestonesHtml;
+            }
+
+            // Hide templates when editing existing goal
+            document.getElementById('templateSection').style.display = 'none';
+            document.getElementById('goalModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('goalModal').classList.remove('show');
+            editingGoalId = null;
+        }
+
+        function selectType(type) {
+            selectedType = type;
+            document.querySelectorAll('.type-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.type === type);
+            });
+            document.getElementById('habitFields').classList.toggle('show', type === 'habit');
+            document.getElementById('outcomeFields').classList.toggle('show', type === 'outcome');
+            document.getElementById('milestoneFields').classList.toggle('show', type === 'milestone');
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            document.querySelectorAll('.color-option').forEach(el => {
+                el.classList.toggle('selected', el.classList.contains(color));
+            });
+        }
+
+        // Template Functions
+        function renderTemplates(filter = 'all') {
+            const container = document.getElementById('templateGrid');
+            const filtered = filter === 'all' ? goalTemplates : goalTemplates.filter(t => t.type === filter);
+            const typeIcons = { habit: '&#8634;', outcome: '&#9678;', milestone: '&#9670;' };
+
+            container.innerHTML = `
+                <div class="template-card blank selected" onclick="clearTemplate()">
+                    <div class="template-icon">&#10022;</div>
+                    <div class="template-name">Blank</div>
+                    <div class="template-category">Start fresh</div>
+                </div>
+                ${filtered.map(t => `
+                    <div class="template-card" onclick="applyTemplate('${t.id}')" data-template="${t.id}">
+                        <div class="template-icon">${typeIcons[t.type]}</div>
+                        <div class="template-name">${t.name}</div>
+                        <div class="template-category">${t.category}</div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function filterTemplates(type) {
+            document.querySelectorAll('.template-tab').forEach(tab => {
+                const tabType = tab.textContent.toLowerCase().replace('s', '');
+                tab.classList.toggle('active', tabType === type || (type === 'all' && tab.textContent === 'All'));
+            });
+            renderTemplates(type);
+        }
+
+        function applyTemplate(templateId) {
+            const template = goalTemplates.find(t => t.id === templateId);
+            if (!template) return;
+
+            document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`[data-template="${templateId}"]`)?.classList.add('selected');
+
+            document.getElementById('goalName').value = template.name;
+            document.getElementById('goalTag').value = template.tag;
+            selectType(template.type);
+            selectColor(template.color);
+
+            if (template.type === 'habit') {
+                document.getElementById('habitFrequency').value = template.frequency || 'daily';
+                document.getElementById('habitTarget').value = template.targetPerWeek || 3;
+            } else if (template.type === 'outcome') {
+                document.getElementById('outcomeCurrent').value = template.currentValue || 0;
+                document.getElementById('outcomeTarget').value = template.targetValue || 10;
+                document.getElementById('outcomeUnit').value = template.unit || '';
+            } else if (template.type === 'milestone') {
+                const container = document.getElementById('milestonesInput');
+                container.innerHTML = template.milestones.map(m => `
+                    <div class="milestone-input-row">
+                        <input type="text" class="form-input" value="${m}">
+                    </div>
+                `).join('');
+            }
+        }
+
+        function clearTemplate() {
+            document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector('.template-card.blank')?.classList.add('selected');
+
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalTag').value = '#goal/';
+            selectType('habit');
+            selectColor('green');
+            document.getElementById('habitTarget').value = '3';
+            document.getElementById('outcomeCurrent').value = '0';
+            document.getElementById('outcomeTarget').value = '10';
+            document.getElementById('outcomeUnit').value = '';
+            document.getElementById('milestonesInput').innerHTML = `
+                <div class="milestone-input-row">
+                    <input type="text" class="form-input" placeholder="First milestone">
+                </div>
+            `;
+        }
+
+        // Streak Milestone Functions
+        function checkStreakMilestones(goal) {
+            if (goal.type !== 'habit') return;
+
+            const streak = calculateStreak(goal);
+            const achieved = goal.achievedMilestones || [];
+
+            for (const milestone of STREAK_MILESTONES) {
+                if (streak >= milestone && !achieved.includes(milestone)) {
+                    goal.achievedMilestones = [...achieved, milestone];
+                    saveGoals();
+                    showCelebration(goal, milestone);
+                    return;
+                }
+            }
+        }
+
+        function showCelebration(goal, milestone) {
+            const badge = MILESTONE_BADGES[milestone];
+
+            const overlay = document.createElement('div');
+            overlay.className = 'celebration-overlay';
+            overlay.onclick = () => overlay.remove();
+
+            overlay.innerHTML = `
+                <div class="celebration-card" onclick="event.stopPropagation()">
+                    <div class="celebration-emoji">${badge.emoji}</div>
+                    <div class="celebration-title">${badge.name}!</div>
+                    <div class="celebration-message">
+                        Amazing! You've reached a <strong>${milestone}-day streak</strong> on "${goal.name}"!
+                    </div>
+                    <button class="celebration-btn" onclick="this.closest('.celebration-overlay').remove()">
+                        Wonderful!
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+            setTimeout(() => overlay.remove(), 8000);
+        }
+
+        function renderMilestoneBadges(goal) {
+            if (goal.type !== 'habit') return '';
+
+            const streak = calculateStreak(goal);
+            const achieved = goal.achievedMilestones || [];
+
+            return STREAK_MILESTONES.slice(0, 4).map(m => {
+                const badge = MILESTONE_BADGES[m];
+                const isEarned = achieved.includes(m);
+                const isNext = !isEarned && STREAK_MILESTONES.find(ms => ms > streak && !achieved.includes(ms)) === m;
+                return `
+                    <div class="milestone-badge ${isEarned ? 'earned' : ''} ${isNext ? 'upcoming' : ''}"
+                         title="${badge.name} (${m} days)">
+                        <span class="milestone-badge-emoji">${badge.emoji}</span>
+                        <span>${m}d</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addMilestoneInput() {
+            const container = document.getElementById('milestonesInput');
+            const row = document.createElement('div');
+            row.className = 'milestone-input-row';
+            row.innerHTML = `<input type="text" class="form-input" placeholder="Next milestone">`;
+            container.appendChild(row);
+        }
+
+        async function saveGoal() {
+            const name = document.getElementById('goalName').value.trim();
+            if (!name) {
+                alert('Please enter a goal name');
+                return;
+            }
+
+            const tag = document.getElementById('goalTag').value.trim();
+
+            const goal = {
+                id: editingGoalId || Date.now(),
+                name,
+                type: selectedType,
+                tag,
+                color: selectedColor,
+                createdAt: editingGoalId ? goals.find(g => g.id === editingGoalId)?.createdAt : new Date().toISOString(),
+                archived: false
+            };
+
+            if (selectedType === 'habit') {
+                goal.frequency = document.getElementById('habitFrequency').value;
+                goal.targetPerWeek = parseInt(document.getElementById('habitTarget').value) || 3;
+                goal.checkIns = editingGoalId ? (goals.find(g => g.id === editingGoalId)?.checkIns || []) : [];
+            } else if (selectedType === 'outcome') {
+                goal.currentValue = parseFloat(document.getElementById('outcomeCurrent').value) || 0;
+                goal.targetValue = parseFloat(document.getElementById('outcomeTarget').value) || 10;
+                goal.unit = document.getElementById('outcomeUnit').value;
+                goal.deadline = document.getElementById('outcomeDeadline').value || null;
+                // Set startValue: preserve existing if editing, otherwise use currentValue as starting point
+                if (editingGoalId) {
+                    const existingGoal = goals.find(g => g.id === editingGoalId);
+                    goal.startValue = existingGoal?.startValue !== undefined ? existingGoal.startValue : goal.currentValue;
+                } else {
+                    goal.startValue = goal.currentValue;
+                }
+            } else if (selectedType === 'milestone') {
+                const inputs = document.querySelectorAll('#milestonesInput input');
+                goal.milestones = Array.from(inputs)
+                    .map((input, i) => ({ id: i + 1, title: input.value.trim(), completed: false }))
+                    .filter(m => m.title);
+
+                // Preserve completed state if editing
+                if (editingGoalId) {
+                    const existingGoal = goals.find(g => g.id === editingGoalId);
+                    if (existingGoal?.milestones) {
+                        goal.milestones.forEach(m => {
+                            const existing = existingGoal.milestones.find(em => em.title === m.title);
+                            if (existing) m.completed = existing.completed;
+                        });
+                    }
+                }
+            }
+
+            if (editingGoalId) {
+                const index = goals.findIndex(g => g.id === editingGoalId);
+                if (index !== -1) goals[index] = goal;
+            } else {
+                goals.push(goal);
+            }
+
+            await saveGoals();
+            closeModal();
+            renderGoals();
+        }
+
+        async function deleteGoal(id) {
+            if (!confirm('Delete this goal?')) return;
+            goals = goals.filter(g => g.id !== id);
+            await saveGoals();
+            renderGoals();
+        }
+
+        function openUpdateModal(id) {
+            const goal = goals.find(g => g.id === id);
+            if (!goal || goal.type !== 'outcome') return;
+
+            updatingGoalId = id;
+            document.getElementById('updateValue').value = goal.currentValue || 0;
+            document.getElementById('updateUnit').textContent = goal.unit || '';
+            document.getElementById('updateLabel').textContent = `Current ${goal.unit || 'Value'}`;
+            document.getElementById('updateModal').classList.add('show');
+        }
+
+        function closeUpdateModal() {
+            document.getElementById('updateModal').classList.remove('show');
+            updatingGoalId = null;
+        }
+
+        async function saveUpdate() {
+            if (!updatingGoalId) return;
+            const goal = goals.find(g => g.id === updatingGoalId);
+            if (!goal) return;
+
+            goal.currentValue = parseFloat(document.getElementById('updateValue').value) || 0;
+            await saveGoals();
+            closeUpdateModal();
+            renderGoals();
+        }
+
+        let quickLogTag = '';
+
+        function quickLog(tag) {
+            quickLogTag = tag;
+            document.getElementById('quickLogTitle').textContent = 'Quick Log';
+            document.getElementById('quickLogText').value = '';
+            document.getElementById('quickLogTags').value = tag;
+            document.getElementById('quickLogModal').classList.add('show');
+            document.getElementById('quickLogText').focus();
+        }
+
+        function closeQuickLogModal() {
+            document.getElementById('quickLogModal').classList.remove('show');
+            quickLogTag = '';
+        }
+
+        async function saveQuickLog() {
+            const text = document.getElementById('quickLogText').value.trim();
+            if (!text) {
+                alert('Please enter a note');
+                return;
+            }
+
+            // Create note with the tag
+            const noteText = quickLogTag ? `${text} ${quickLogTag}` : text;
+            const tags = quickLogTag ? [quickLogTag] : [];
+
+            const newNote = {
+                id: Date.now(),
+                text: noteText,
+                tags: tags,
+                timestamp: new Date().toISOString(),
+                pinned: false,
+                starred: false,
+                color: null,
+                archived: false
+            };
+
+            try {
+                // Load existing notes, add new one, save
+                const response = await fetch(`${API_BASE}/notes`);
+                let allNotes = [];
+                if (response.ok) {
+                    allNotes = await response.json();
+                }
+                allNotes.unshift(newNote);
+
+                await fetch(`${API_BASE}/notes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(allNotes)
+                });
+
+                // Update local notes array and re-render goals
+                notes = allNotes;
+                closeQuickLogModal();
+                renderGoals();
+            } catch (err) {
+                console.error('Error saving note:', err);
+                alert('Failed to save note');
+            }
+        }
+
+        // ==================== DETRACTOR FUNCTIONS ====================
+
+        function openDetractorModal(goalId) {
+            const goal = goals.find(g => g.id === goalId);
+            if (!goal) return;
+
+            detractorGoalId = goalId;
+            selectedDetractorId = null;
+
+            document.getElementById('detractorGoalName').textContent = goal.name;
+            document.getElementById('newDetractorName').value = '';
+            document.getElementById('detractorNote').value = '';
+            document.getElementById('detractorImpact').value = '1';
+
+            // Show impact field for outcome goals
+            document.getElementById('detractorImpactGroup').style.display =
+                goal.type === 'outcome' ? 'block' : 'none';
+
+            // Render existing detractors
+            renderExistingDetractors(goal);
+
+            document.getElementById('detractorModal').classList.add('show');
+        }
+
+        function closeDetractorModal() {
+            document.getElementById('detractorModal').classList.remove('show');
+            detractorGoalId = null;
+            selectedDetractorId = null;
+        }
+
+        function renderExistingDetractors(goal) {
+            const container = document.getElementById('existingDetractors');
+            if (!goal.detractors || goal.detractors.length === 0) {
+                container.innerHTML = '<div style="color: var(--ink-faded); font-size: 0.85rem;">No detractors defined yet</div>';
+                return;
+            }
+
+            container.innerHTML = goal.detractors.map(d => `
+                <div class="detractor-option ${selectedDetractorId === d.id ? 'selected' : ''}"
+                     onclick="selectDetractor(${d.id})">
+                    <span>${escapeHtml(d.name)}</span>
+                    <span class="detractor-count">Logged ${d.logs?.length || 0}x</span>
+                </div>
+            `).join('');
+        }
+
+        function selectDetractor(id) {
+            selectedDetractorId = selectedDetractorId === id ? null : id;
+            const goal = goals.find(g => g.id === detractorGoalId);
+            renderExistingDetractors(goal);
+            // Clear new detractor name when selecting existing
+            if (selectedDetractorId) {
+                document.getElementById('newDetractorName').value = '';
+            }
+        }
+
+        async function saveDetractor() {
+            const goal = goals.find(g => g.id === detractorGoalId);
+            if (!goal) return;
+
+            const newName = document.getElementById('newDetractorName').value.trim();
+            const note = document.getElementById('detractorNote').value.trim();
+            const impact = parseInt(document.getElementById('detractorImpact').value) || 1;
+            const today = new Date().toISOString();
+
+            // Initialize detractors array if needed
+            if (!goal.detractors) goal.detractors = [];
+
+            let detractor;
+
+            if (selectedDetractorId) {
+                // Use existing detractor
+                detractor = goal.detractors.find(d => d.id === selectedDetractorId);
+            } else if (newName) {
+                // Create new detractor
+                detractor = {
+                    id: Date.now(),
+                    name: newName,
+                    impact: impact,
+                    logs: []
+                };
+                goal.detractors.push(detractor);
+            } else {
+                alert('Please select or create a detractor');
+                return;
+            }
+
+            // Add log entry
+            if (!detractor.logs) detractor.logs = [];
+            detractor.logs.push({ date: today, note: note });
+
+            // Apply impact based on goal type
+            if (goal.type === 'habit') {
+                // Mark streak as broken
+                goal.streakBrokenDate = today.split('T')[0];
+            } else if (goal.type === 'outcome') {
+                // Subtract from current value (but don't go below 0)
+                goal.currentValue = Math.max(0, (goal.currentValue || 0) - impact);
+            }
+
+            await saveGoals();
+            closeDetractorModal();
+            renderGoals();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Close modals on outside click
+        document.getElementById('goalModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('goalModal')) closeModal();
+        });
+        document.getElementById('updateModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('updateModal')) closeUpdateModal();
+        });
+        document.getElementById('quickLogModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('quickLogModal')) closeQuickLogModal();
+        });
+        document.getElementById('detractorModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('detractorModal')) closeDetractorModal();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeUpdateModal();
+                closeQuickLogModal();
+                closeDetractorModal();
+            }
+            // Ctrl+Enter to save quick log
+            if (e.key === 'Enter' && e.ctrlKey && document.getElementById('quickLogModal').classList.contains('show')) {
+                e.preventDefault();
+                saveQuickLog();
+            }
+        });
+
+        // Check for quicklog URL parameter
+        function checkQuickLogParam() {
+            const params = new URLSearchParams(window.location.search);
+            const quicklogTag = params.get('quicklog');
+            if (quicklogTag) {
+                // Small delay to ensure page is ready
+                setTimeout(function() {
+                    quickLog(quicklogTag);
+                    // Clear the URL parameter
+                    window.history.replaceState({}, '', window.location.pathname);
+                }, 300);
+            }
+        }
+
+        // Initialize
+        loadGoals();
+        loadNotes();
+        checkQuickLogParam();
+    </script>
+</body>
+</html>

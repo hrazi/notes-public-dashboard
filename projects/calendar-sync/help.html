@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Help - Quick Notes</title>
+    <link rel="stylesheet" href="../../themes.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.5rem;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s;
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-2px);
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+        }
+
+        .navbar-link:hover {
+            color: var(--text-primary);
+            background: var(--hover-bg);
+        }
+
+        .navbar-link.active {
+            color: #fff;
+            font-weight: 500;
+            background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-icon {
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.5rem 3rem 1.5rem;
+        }
+
+        /* Header */
+        .help-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .help-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .help-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .back-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .toc-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .toc-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .toc-list a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: block;
+            padding: 0.3rem 0;
+        }
+
+        .toc-list a:hover {
+            color: #667eea;
+        }
+
+        /* Sections */
+        .help-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+        }
+
+        .section-content {
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.8;
+        }
+
+        .section-content p {
+            margin-bottom: 1rem;
+        }
+
+        .section-content ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .feature-card-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feature-card-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        /* Keyboard Shortcuts */
+        .shortcut-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .shortcut-table th,
+        .shortcut-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .shortcut-table th {
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .shortcut-table td {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        kbd {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 0.25rem 0.6rem;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Tips */
+        .tip-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .tip-box-title {
+            font-weight: 600;
+            color: #a5b4fc;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tip-box-content {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Last Updated */
+        .last-updated {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="../../index.html" class="navbar-brand">My Day</a>
+            <div class="navbar-links">
+                <a href="../../index.html" class="navbar-link">
+                    <span class="navbar-icon">&#127968;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="../notes/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#128221;</span>
+                    <span>Notes</span>
+                </a>
+                <a href="../project-tracker/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#127919;</span>
+                    <span>Goals</span>
+                </a>
+                <a href="index.html" class="navbar-link active">
+                    <span class="navbar-icon">&#128197;</span>
+                    <span>Calendar</span>
+                </a>
+                <a href="../weekly-report/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#128202;</span>
+                    <span>Reports</span>
+                </a>
+                <div id="theme-selector-mount"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <a href="index.html" class="back-link">&larr; Back to Calendar</a>
+
+        <div class="help-header">
+            <h1 class="help-title">Calendar Help</h1>
+            <p class="help-subtitle">Complete guide to all calendar features</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+            <div class="toc-title">Quick Navigation</div>
+            <ul class="toc-list">
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#navigation">Calendar Navigation</a></li>
+                <li><a href="#adding-events">Adding Events</a></li>
+                <li><a href="#multi-day">Multi-Day Events</a></li>
+                <li><a href="#editing">Editing Events</a></li>
+                <li><a href="#deleting">Deleting Events</a></li>
+                <li><a href="#dashboard">Dashboard Display</a></li>
+                <li><a href="#notes">Notes Integration</a></li>
+                <li><a href="#week-numbers">Week Numbers</a></li>
+                <li><a href="#shortcuts">Keyboard Shortcuts</a></li>
+                <li><a href="#themes">Themes</a></li>
+                <li><a href="#responsive">Responsive Layout</a></li>
+            </ul>
+        </div>
+
+        <!-- Overview -->
+        <section class="help-section" id="overview">
+            <h2 class="section-title">
+                <span class="section-icon">&#128197;</span>
+                Overview
+            </h2>
+            <div class="section-content">
+                <p>The Calendar is a powerful event management tool that helps you track important dates, deadlines, and appointments. Events sync across all your devices and integrate with the dashboard countdown feature.</p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-card-title">&#9889; Quick Add</div>
+                        <div class="feature-card-desc">Add events instantly using the quick add form at the top of the page.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">&#128197; Multi-Day Events</div>
+                        <div class="feature-card-desc">Drag across dates to create events spanning multiple days.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">&#128221; Notes Badge</div>
+                        <div class="feature-card-desc">See which dates have notes and view them directly from the calendar.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">&#127968; Dashboard Sync</div>
+                        <div class="feature-card-desc">Events marked "Show on dashboard" appear in your countdown widget.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation -->
+        <section class="help-section" id="navigation">
+            <h2 class="section-title">
+                <span class="section-icon">&#128269;</span>
+                Calendar Navigation
+            </h2>
+            <div class="section-content">
+                <p>Navigate through months using any of these methods:</p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-card-title">&larr; Prev / Next &rarr;</div>
+                        <div class="feature-card-desc">Click the navigation buttons to move one month backward or forward.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">Today Button</div>
+                        <div class="feature-card-desc">Jump instantly to the current month and highlight today's date.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">Mouse Scroll</div>
+                        <div class="feature-card-desc">Scroll up/down on the calendar grid to change months quickly.</div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <div class="tip-box-title">&#128161; Tip</div>
+                    <div class="tip-box-content">Today's date is always highlighted with a purple border and glow effect.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Adding Events -->
+        <section class="help-section" id="adding-events">
+            <h2 class="section-title">
+                <span class="section-icon">&#10133;</span>
+                Adding Events
+            </h2>
+            <div class="section-content">
+                <p>There are two ways to add events to your calendar:</p>
+
+                <h3 style="color: #fff; margin: 1.5rem 0 1rem 0; font-size: 1.1rem;">Method 1: Quick Add Form</h3>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Enter event title</div>
+                        <div class="step-desc">Type the name of your event in the "Event title" field.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Select a date</div>
+                        <div class="step-desc">Use the date picker or click on a calendar day to set the date.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Set time (optional)</div>
+                        <div class="step-desc">Add a specific time if needed. Events without times appear at the bottom.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Click Add or press Enter</div>
+                        <div class="step-desc">Your event is saved and appears on the calendar immediately.</div>
+                    </div>
+                </div>
+
+                <h3 style="color: #fff; margin: 1.5rem 0 1rem 0; font-size: 1.1rem;">Method 2: Click to Select</h3>
+                <p>Click any day cell to automatically fill the date field, then type your event title and press <kbd>Enter</kbd>.</p>
+
+                <div class="tip-box">
+                    <div class="tip-box-title">&#128161; Tip</div>
+                    <div class="tip-box-content">Events are automatically sorted by time. Events without a time are shown last.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Multi-Day Events -->
+        <section class="help-section" id="multi-day">
+            <h2 class="section-title">
+                <span class="section-icon">&#128197;</span>
+                Multi-Day Events
+            </h2>
+            <div class="section-content">
+                <p>Create events that span multiple consecutive days:</p>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Click and hold on the start date</div>
+                        <div class="step-desc">Press your mouse button down on the first day of your event.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Drag to the end date</div>
+                        <div class="step-desc">While holding the mouse button, move to the last day. Selected days are highlighted in purple.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Release and name your event</div>
+                        <div class="step-desc">Let go of the mouse button. A prompt appears asking for the event title.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Confirm</div>
+                        <div class="step-desc">The event is created on all selected days.</div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <div class="tip-box-title">&#128161; Tip</div>
+                    <div class="tip-box-content">You can drag in any direction - forward or backward through dates. If you've already typed a title in the quick add form, that title will be used automatically.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Editing Events -->
+        <section class="help-section" id="editing">
+            <h2 class="section-title">
+                <span class="section-icon">&#9999;</span>
+                Editing Events
+            </h2>
+            <div class="section-content">
+                <p>Click on any event to open the edit modal where you can modify:</p>
+
+                <ul>
+                    <li><strong>Title</strong> - Change the event name</li>
+                    <li><strong>Date</strong> - Move the event to a different day</li>
+                    <li><strong>Time</strong> - Add, change, or remove the event time</li>
+                    <li><strong>Show on dashboard</strong> - Toggle whether this event appears in the dashboard countdown</li>
+                </ul>
+
+                <p>Click <strong>Save</strong> or press <kbd>Enter</kbd> to confirm changes. Click <strong>Cancel</strong> or press <kbd>Esc</kbd> to discard changes.</p>
+
+                <div class="tip-box">
+                    <div class="tip-box-title">&#128161; Tip</div>
+                    <div class="tip-box-content">When you open the edit modal, the title is automatically selected so you can start typing immediately to replace it.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deleting Events -->
+        <section class="help-section" id="deleting">
+            <h2 class="section-title">
+                <span class="section-icon">&#128465;</span>
+                Deleting Events
+            </h2>
+            <div class="section-content">
+                <p>To delete an event:</p>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Find the event</div>
+                        <div class="step-desc">Locate the event on the calendar.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Click the &times; button</div>
+                        <div class="step-desc">Click the small &times; on the right side of the event.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Confirm deletion</div>
+                        <div class="step-desc">Click OK in the confirmation dialog to permanently delete the event.</div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <div class="tip-box-title">&#9888; Warning</div>
+                    <div class="tip-box-content">Deleted events cannot be recovered. Make sure you want to remove the event before confirming.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Display -->
+        <section class="help-section" id="dashboard">
+            <h2 class="section-title">
+                <span class="section-icon">&#127968;</span>
+                Dashboard Display
+            </h2>
+            <div class="section-content">
+                <p>Control which events appear in the dashboard countdown widget:</p>
+
+                <ul>
+                    <li>By default, all new events are shown on the dashboard</li>
+                    <li>Edit an event and uncheck "Show on dashboard" to hide it from the countdown</li>
+                    <li>Only future events with this option enabled will appear in the countdown widget</li>
+                </ul>
+
+                <p>This is useful for:</p>
+                <ul>
+                    <li>Hiding routine/recurring events you don't need to countdown to</li>
+                    <li>Keeping the dashboard focused on important upcoming events</li>
+                    <li>Managing what visitors see if you share your dashboard</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Notes Integration -->
+        <section class="help-section" id="notes">
+            <h2 class="section-title">
+                <span class="section-icon">&#128221;</span>
+                Notes Integration
+            </h2>
+            <div class="section-content">
+                <p>The calendar shows which dates have notes from the Notes app:</p>
+
+                <ul>
+                    <li><strong>Pink badge</strong> - A pink badge with a note icon and number appears on dates that have notes</li>
+                    <li><strong>Click to view</strong> - Click the badge to open a modal showing all notes from that day</li>
+                    <li><strong>Note details</strong> - View the time, text content, and tags of each note</li>
+                </ul>
+
+                <p>Press <kbd>Esc</kbd> or click outside the modal to close it.</p>
+            </div>
+        </section>
+
+        <!-- Week Numbers -->
+        <section class="help-section" id="week-numbers">
+            <h2 class="section-title">
+                <span class="section-icon">&#128290;</span>
+                Week Numbers
+            </h2>
+            <div class="section-content">
+                <p>The left column of the calendar displays ISO week numbers:</p>
+
+                <ul>
+                    <li>Week numbers follow the ISO 8601 standard</li>
+                    <li>Week 1 is the first week containing a Thursday</li>
+                    <li>Useful for planning sprints, scheduling, and coordination</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Keyboard Shortcuts -->
+        <section class="help-section" id="shortcuts">
+            <h2 class="section-title">
+                <span class="section-icon">&#9000;</span>
+                Keyboard Shortcuts
+            </h2>
+            <div class="section-content">
+                <table class="shortcut-table">
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Action</th>
+                            <th>Context</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><kbd>Enter</kbd></td>
+                            <td>Add new event</td>
+                            <td>When focused on event title field</td>
+                        </tr>
+                        <tr>
+                            <td><kbd>Enter</kbd></td>
+                            <td>Save changes</td>
+                            <td>When edit modal is open</td>
+                        </tr>
+                        <tr>
+                            <td><kbd>Esc</kbd></td>
+                            <td>Close modal</td>
+                            <td>When any modal is open</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Themes -->
+        <section class="help-section" id="themes">
+            <h2 class="section-title">
+                <span class="section-icon">&#127912;</span>
+                Themes
+            </h2>
+            <div class="section-content">
+                <p>Customize the calendar appearance using the theme selector in the navbar:</p>
+
+                <ul>
+                    <li>Click the theme dropdown in the top navigation bar</li>
+                    <li>Choose from available color themes</li>
+                    <li>Your theme preference is saved and applies across all pages</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Responsive Layout -->
+        <section class="help-section" id="responsive">
+            <h2 class="section-title">
+                <span class="section-icon">&#128187;</span>
+                Responsive Layout
+            </h2>
+            <div class="section-content">
+                <p>The calendar adapts to your screen size:</p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-card-title">Standard (< 1400px)</div>
+                        <div class="feature-card-desc">Shows 1 month at a time for focused viewing.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">Wide (1400px+)</div>
+                        <div class="feature-card-desc">Shows 2 months side by side for better planning.</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card-title">Ultra-wide (2100px+)</div>
+                        <div class="feature-card-desc">Shows 3 months for quarterly overview.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="last-updated">
+            Last updated: January 2026
+        </div>
+    </div>
+
+    <script src="../../themes.js"></script>
+    <script>
+        // Mount theme selector to navbar
+        document.getElementById('theme-selector-mount').innerHTML = createThemeSelector();
+    </script>
+</body>
+</html>

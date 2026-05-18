@@ -1,7 +1,10 @@
-# Notes Public Dashboard
+﻿# Notes Public Website Source
 
-This repository contains the deployed `index.html` for:
+Full source snapshot from:
+`ftp://ftp.hrazi.com/notes/public/`
 
-`https://hrazi.com/notes/public/index.html`
-
-It includes the daily ritual check-in/streak/reminder updates.
+This repo mirrors the public website folder including:
+- index/help pages
+- projects
+- api/data files
+- themes assets

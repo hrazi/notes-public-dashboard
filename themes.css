@@ -1,0 +1,257 @@
+/* Theme Selector Styles */
+
+:root {
+    /* Default theme variables - will be overridden by theme system */
+    --bg-gradient-1: #0f0c29;
+    --bg-gradient-2: #302b63;
+    --bg-gradient-3: #24243e;
+    --accent-1: #667eea;
+    --accent-2: #764ba2;
+    --accent-light: #a5b4fc;
+    --text-primary: #e0e0e0;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --text-tertiary: rgba(255, 255, 255, 0.5);
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --hover-bg: rgba(255, 255, 255, 0.15);
+}
+
+.theme-selector {
+    position: relative;
+    display: inline-block;
+}
+
+.theme-toggle {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    font-size: 1.2rem;
+}
+
+.theme-toggle:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.theme-icon {
+    display: block;
+    line-height: 1;
+}
+
+.theme-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    min-width: 240px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s;
+    z-index: 1000;
+}
+
+.theme-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.theme-menu-header {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--card-border);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.theme-options {
+    padding: 0.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* Custom scrollbar for theme menu */
+.theme-options::-webkit-scrollbar {
+    width: 6px;
+}
+
+.theme-options::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+}
+
+.theme-options::-webkit-scrollbar-thumb {
+    background: var(--accent-1);
+    border-radius: 3px;
+}
+
+.theme-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+    position: relative;
+}
+
+.theme-option:hover {
+    background: var(--hover-bg);
+    border-color: var(--card-border);
+    color: var(--text-primary);
+}
+
+.theme-option.active {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    border-color: transparent;
+    color: white;
+    font-weight: 600;
+}
+
+.theme-option-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.theme-option-name {
+    flex: 1;
+    text-align: left;
+}
+
+.theme-option-check {
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* Animation for theme change */
+@keyframes themeChange {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+body.theme-changing {
+    animation: themeChange 0.3s ease-in-out;
+}
+
+/* ============================================
+   MOBILE RESPONSIVENESS FOUNDATION
+   ============================================ */
+
+/* Touch-friendly targets - minimum 44x44px for all interactive elements */
+@media (max-width: 768px) {
+    button,
+    .btn,
+    .btn-icon,
+    .btn-primary,
+    .btn-secondary,
+    a.navbar-link,
+    .tag-chip,
+    .theme-toggle,
+    .theme-option {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Utility classes for mobile visibility */
+    .hide-mobile {
+        display: none !important;
+    }
+
+    .show-mobile {
+        display: block !important;
+    }
+
+    .show-mobile-flex {
+        display: flex !important;
+    }
+
+    .show-mobile-inline {
+        display: inline-block !important;
+    }
+
+    /* Prevent iOS zoom on input focus */
+    input,
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+
+    /* Better touch scrolling */
+    .scrollable {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Full-width inputs on mobile */
+    .full-width-mobile {
+        width: 100% !important;
+    }
+
+    /* Stack flex items on mobile */
+    .stack-mobile {
+        flex-direction: column !important;
+    }
+
+    /* Reduce padding on mobile */
+    .container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
+/* Default hide classes (shown on mobile) */
+.show-mobile,
+.show-mobile-flex,
+.show-mobile-inline {
+    display: none;
+}
+
+/* Responsive - Theme menu specific */
+@media (max-width: 640px) {
+    .theme-menu {
+        right: -0.5rem;
+        min-width: 200px;
+    }
+
+    .theme-option {
+        padding: 0.625rem 0.875rem;
+        font-size: 0.85rem;
+    }
+
+    .theme-option-icon {
+        font-size: 1.1rem;
+    }
+}
