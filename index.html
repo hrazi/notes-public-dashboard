@@ -1,0 +1,3707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Day - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #faf8f3;
+            --warm-white: #f5f2eb;
+            --paper: #fffef9;
+            --ink: #1a1715;
+            --ink-light: #3d3835;
+            --ink-muted: #6b6560;
+            --ink-faded: #9c9590;
+            --terracotta: #c45d35;
+            --terracotta-light: #e8c4b8;
+            --sage: #7d9575;
+            --sage-light: #d4e0d1;
+            --gold: #c9a962;
+            --gold-light: #f5ecd6;
+            --border: rgba(26, 23, 21, 0.08);
+            --border-strong: rgba(26, 23, 21, 0.15);
+            --shadow-sm: 0 1px 2px rgba(26, 23, 21, 0.04);
+            --shadow-md: 0 4px 12px rgba(26, 23, 21, 0.06);
+            --shadow-lg: 0 8px 32px rgba(26, 23, 21, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Karla', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Subtle paper texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--paper);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            transition: opacity 0.2s;
+        }
+
+        .navbar-brand:hover {
+            opacity: 0.7;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: var(--ink-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.875rem;
+            border-radius: 6px;
+        }
+
+        .navbar-link:hover {
+            color: var(--ink);
+            background: var(--warm-white);
+        }
+
+        .navbar-link.active {
+            color: var(--terracotta);
+            background: var(--terracotta-light);
+        }
+
+        .navbar-icon {
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Greeting */
+        .greeting {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .greeting-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 400;
+            letter-spacing: -0.03em;
+            color: var(--ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .greeting-date {
+            font-size: 1rem;
+            color: var(--ink-muted);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-strong);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .export-btn {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            color: var(--ink-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .export-btn:hover {
+            background: var(--sage-light);
+            color: var(--ink-light);
+            border-color: var(--sage);
+        }
+
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title-icon {
+            font-size: 1.1rem;
+        }
+
+        .card-link {
+            font-size: 0.8rem;
+            color: var(--terracotta);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .card-link:hover {
+            color: var(--ink);
+        }
+
+        /* Events Card */
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .event-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            background: var(--warm-white);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .event-item:hover {
+            background: var(--gold-light);
+            border-color: var(--gold);
+        }
+
+        .event-time {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--terracotta);
+            min-width: 55px;
+        }
+
+        .event-title {
+            font-size: 0.9rem;
+            color: var(--ink);
+            flex: 1;
+        }
+
+        .event-empty {
+            text-align: center;
+            padding: 2rem;
+            color: var(--ink-faded);
+            font-size: 0.9rem;
+        }
+
+        .reminder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            background: var(--warm-white);
+            border-radius: 8px;
+            border-left: 3px solid var(--terracotta);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reminder-item:hover {
+            background: var(--gold-light);
+        }
+
+        .reminder-item.overdue {
+            border-left-color: #c45d35;
+            background: rgba(196, 93, 53, 0.08);
+        }
+
+        .reminder-item.due-today {
+            border-left-color: var(--gold);
+            background: var(--gold-light);
+        }
+
+        .reminder-time {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            min-width: 70px;
+            flex-shrink: 0;
+        }
+
+        .reminder-item.overdue .reminder-time {
+            color: var(--terracotta);
+        }
+
+        .reminder-item.due-today .reminder-time {
+            color: var(--gold);
+        }
+
+        .reminder-text {
+            font-size: 0.85rem;
+            color: var(--ink);
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .reminder-dismiss {
+            background: none;
+            border: none;
+            color: var(--ink-faded);
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .reminder-dismiss:hover {
+            color: var(--terracotta);
+        }
+
+        .event-item.event-google {
+            background: rgba(66, 133, 244, 0.08);
+            border-left: 3px solid #4285f4;
+        }
+
+        .event-item.event-google:hover {
+            background: rgba(66, 133, 244, 0.15);
+        }
+
+        .google-badge {
+            font-size: 0.65rem;
+            background: #4285f4;
+            color: white;
+            padding: 0.15rem 0.35rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .google-badge-small {
+            font-size: 0.55rem;
+            background: #4285f4;
+            color: white;
+            padding: 0.1rem 0.25rem;
+            border-radius: 3px;
+            font-weight: 600;
+            margin-left: 0.4rem;
+            vertical-align: middle;
+        }
+
+        /* Goals Card */
+        .goal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .goal-item {
+            padding: 0.75rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .goal-item:hover {
+            background: var(--sage-light);
+            border-color: var(--sage);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+        }
+
+        .goal-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .goal-type-badge {
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 6px;
+            background: var(--sage-light);
+            color: var(--sage);
+        }
+
+        .goal-progress {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            font-weight: 600;
+        }
+
+        .goal-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .habit-done-btn {
+            background: var(--sage-light);
+            border: 1px solid var(--sage);
+            color: var(--sage);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .habit-done-btn:hover {
+            background: var(--sage);
+            color: white;
+        }
+
+        .goal-progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .goal-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage) 0%, var(--terracotta) 100%);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .goal-empty {
+            text-align: center;
+            padding: 2rem;
+            color: var(--ink-faded);
+            font-size: 0.9rem;
+        }
+
+        /* Notes Card */
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .note-item {
+            padding: 0.6rem 0.75rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .note-item:hover {
+            background: var(--gold-light);
+            border-color: var(--gold);
+        }
+
+        .note-preview {
+            font-size: 0.85rem;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.25rem;
+        }
+
+        .note-meta {
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .note-tag {
+            color: var(--terracotta);
+        }
+
+        .note-empty {
+            text-align: center;
+            padding: 2rem;
+            color: var(--ink-faded);
+            font-size: 0.9rem;
+        }
+
+        /* Stats Card */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem 0.5rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .stat-value.streak {
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+        }
+
+        /* Quick Note Input */
+        .quick-note-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .quick-note-input.top {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quick-note-input textarea {
+            flex: 1;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.85rem;
+            font-family: inherit;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--ink);
+            resize: none;
+            transition: all 0.2s;
+        }
+
+        .quick-note-input textarea::placeholder {
+            color: var(--ink-faded);
+        }
+
+        .quick-note-input textarea:focus {
+            outline: none;
+            border-color: var(--terracotta);
+            background: var(--paper);
+        }
+
+        .quick-note-btn {
+            padding: 0.6rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--terracotta);
+            color: white;
+            white-space: nowrap;
+        }
+
+        .quick-note-btn:hover {
+            background: var(--ink);
+            box-shadow: var(--shadow-md);
+        }
+
+        .quick-note-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .quick-note-btn.success {
+            background: var(--sage);
+        }
+
+        /* Daily Ritual */
+        .daily-ritual-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--paper) 100%);
+            border: 1px solid var(--gold);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .daily-ritual-strip-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+
+        .daily-ritual-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(26, 23, 21, 0.08);
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .daily-ritual-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .daily-ritual-status.done { color: var(--sage); }
+        .daily-ritual-status.pending { color: var(--terracotta); }
+        .daily-ritual-status.missed { color: var(--ink-muted); }
+
+        .daily-ritual-streak {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.3rem 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .daily-ritual-card {
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.25rem;
+        }
+
+        .daily-ritual-copy {
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+            margin-bottom: 0.7rem;
+        }
+
+        .daily-ritual-input {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .daily-ritual-reminder-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-top: 1px solid var(--border);
+            margin-top: 0.7rem;
+            padding-top: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .daily-ritual-reminder-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            color: var(--ink-muted);
+        }
+
+        .daily-ritual-reminder-row input[type="time"] {
+            padding: 0.3rem 0.45rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--warm-white);
+            color: var(--ink);
+            font-size: 0.78rem;
+            font-family: inherit;
+        }
+
+        .daily-ritual-reminder-row input[type="time"]:focus {
+            outline: none;
+            border-color: var(--terracotta);
+        }
+
+        .daily-ritual-reminder-hint {
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+        }
+
+        /* Quick Event Input */
+        .quick-event-input {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .event-time-input {
+            width: 90px;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            font-family: inherit;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--ink);
+        }
+
+        .event-time-input:focus {
+            outline: none;
+            border-color: var(--terracotta);
+            background: var(--paper);
+        }
+
+        .event-title-input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            font-family: inherit;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--ink);
+        }
+
+        .event-title-input::placeholder {
+            color: var(--ink-faded);
+        }
+
+        .event-title-input:focus {
+            outline: none;
+            border-color: var(--terracotta);
+            background: var(--paper);
+        }
+
+        .quick-event-btn {
+            padding: 0.5rem 0.9rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--terracotta);
+            color: white;
+            white-space: nowrap;
+        }
+
+        .quick-event-btn:hover {
+            background: var(--ink);
+            box-shadow: var(--shadow-md);
+        }
+
+        .quick-event-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .quick-event-btn.success {
+            background: var(--sage);
+        }
+
+        /* Motivational Quote Card */
+        .quote-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 140px;
+            background: var(--gold-light);
+            border-color: var(--gold);
+        }
+
+        .quote-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.6;
+        }
+
+        .quote-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-style: italic;
+            color: var(--ink);
+            line-height: 1.5;
+            max-width: 90%;
+            transition: opacity 0.3s ease;
+        }
+
+        .quote-author {
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            margin-top: 0.75rem;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Countdown List */
+        .countdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .countdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .countdown-item:hover {
+            background: var(--sage-light);
+            border-color: var(--sage);
+        }
+
+        .countdown-urgency-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            opacity: 0.12;
+            transition: width 0.3s;
+        }
+
+        .countdown-days {
+            min-width: 56px;
+            text-align: center;
+            padding: 0.3rem 0.5rem;
+            border-radius: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .countdown-days-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--terracotta);
+        }
+
+        .countdown-days-label {
+            font-size: 0.55rem;
+            color: var(--ink-faded);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .countdown-item.urgent .countdown-days-number {
+            color: #c45d35;
+        }
+
+        .countdown-item.soon .countdown-days-number {
+            color: var(--gold);
+        }
+
+        .countdown-item.upcoming .countdown-days-number {
+            color: var(--sage);
+        }
+
+        .countdown-item.later .countdown-days-number {
+            color: var(--ink-muted);
+        }
+
+        .countdown-item.urgent .countdown-urgency-bar {
+            background: linear-gradient(90deg, var(--terracotta), transparent);
+        }
+
+        .countdown-item.soon .countdown-urgency-bar {
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+
+        .countdown-item.upcoming .countdown-urgency-bar {
+            background: linear-gradient(90deg, var(--sage), transparent);
+        }
+
+        .countdown-item.later .countdown-urgency-bar {
+            background: linear-gradient(90deg, var(--ink-faded), transparent);
+        }
+
+        .countdown-info {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .countdown-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .countdown-date {
+            font-size: 0.7rem;
+            color: var(--ink-faded);
+        }
+
+        .countdown-empty {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--ink-faded);
+            font-size: 0.9rem;
+        }
+
+        /* Loading state */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--ink-faded);
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--terracotta);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Activity Heatmap */
+        .heatmap-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .heatmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .heatmap-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+        }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+            font-size: 0.65rem;
+            color: var(--ink-faded);
+        }
+
+        .heatmap-legend-item {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        .heatmap-legend-item.level-0 { background: var(--border); }
+        .heatmap-legend-item.level-1 { background: rgba(125, 149, 117, 0.25); }
+        .heatmap-legend-item.level-2 { background: rgba(125, 149, 117, 0.45); }
+        .heatmap-legend-item.level-3 { background: rgba(125, 149, 117, 0.65); }
+        .heatmap-legend-item.level-4 { background: var(--sage); }
+
+        .heatmap-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .heatmap-grid {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .heatmap-week {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .heatmap-day {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 3px;
+            background: var(--border);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .heatmap-day:hover {
+            transform: scale(1.3);
+            z-index: 1;
+        }
+
+        .heatmap-day.level-1 { background: rgba(125, 149, 117, 0.25); }
+        .heatmap-day.level-2 { background: rgba(125, 149, 117, 0.45); }
+        .heatmap-day.level-3 { background: rgba(125, 149, 117, 0.65); }
+        .heatmap-day.level-4 { background: var(--sage); }
+
+        .heatmap-day[data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: white;
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            z-index: 10;
+            margin-bottom: 4px;
+        }
+
+        /* Quick Log Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 23, 21, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--ink-faded);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--ink);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--ink);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--terracotta);
+        }
+
+        .quick-log-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions .btn-cancel,
+        .modal-actions .btn-save {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-actions .btn-cancel {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            color: var(--ink);
+        }
+
+        .modal-actions .btn-cancel:hover {
+            background: var(--border);
+        }
+
+        .modal-actions .btn-save {
+            background: var(--terracotta);
+            border: none;
+            color: white;
+        }
+
+        .modal-actions .btn-save:hover {
+            background: var(--ink);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Edit Event Modal */
+        .edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 23, 21, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .edit-modal-content {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .edit-modal-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+        }
+
+        .edit-field {
+            margin-bottom: 1rem;
+        }
+
+        .edit-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .edit-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--ink);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .edit-input:focus {
+            outline: none;
+            border-color: var(--terracotta);
+            box-shadow: 0 0 0 3px rgba(196, 93, 53, 0.1);
+        }
+
+        .edit-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-save {
+            flex: 1;
+            background: var(--terracotta);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-save:hover {
+            background: var(--ink);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: var(--warm-white);
+            color: var(--ink);
+            border: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: var(--border);
+        }
+
+        .btn-delete {
+            background: rgba(196, 93, 53, 0.1);
+            color: var(--terracotta);
+            border: 1px solid var(--terracotta-light);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: var(--terracotta);
+            color: white;
+        }
+
+        /* Toggle Switch */
+        .toggle-field {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+        }
+
+        .toggle-label {
+            font-size: 1rem;
+            color: var(--ink);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border-strong);
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--sage);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .countdown-modal-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .countdown-modal-event {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Global Search */
+        .global-search-container {
+            position: relative;
+            margin-right: 0.5rem;
+        }
+
+        .global-search-input {
+            width: 180px;
+            padding: 0.4rem 0.75rem 0.4rem 2rem;
+            font-size: 0.8rem;
+            font-family: inherit;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--ink);
+            transition: all 0.3s;
+        }
+
+        .global-search-input::placeholder {
+            color: var(--ink-faded);
+        }
+
+        .global-search-input:focus {
+            outline: none;
+            width: 260px;
+            background: var(--paper);
+            border-color: var(--terracotta);
+        }
+
+        .global-search-icon {
+            position: absolute;
+            left: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .global-search-results {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            display: none;
+        }
+
+        .global-search-results.show {
+            display: block;
+        }
+
+        .search-results-empty {
+            padding: 2rem;
+            text-align: center;
+            color: var(--ink-faded);
+            font-size: 0.9rem;
+        }
+
+        .search-category {
+            padding: 0.5rem 1rem 0.25rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--ink-faded);
+            letter-spacing: 0.5px;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .search-result-item:hover {
+            background: var(--warm-white);
+        }
+
+        .search-result-icon {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .search-result-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-result-title {
+            font-size: 0.85rem;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-meta {
+            font-size: 0.7rem;
+            color: var(--ink-faded);
+        }
+
+        .search-highlight {
+            background: var(--gold-light);
+            color: var(--ink);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        /* Modal Button Styles */
+        .modal-btn {
+            padding: 0.5rem 1rem;
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn:hover {
+            background: var(--border);
+        }
+
+        .modal-content {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-content .modal-header {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ==================== MOBILE STYLES ==================== */
+        @media (max-width: 768px) {
+            /* Hide global search on mobile */
+            .global-search-container {
+                display: none;
+            }
+
+            /* Navbar */
+            .navbar {
+                padding: 0.5rem 0.75rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.25rem;
+            }
+
+            .navbar-links {
+                gap: 0.15rem;
+            }
+
+            .navbar-link {
+                padding: 0.5rem 0.5rem;
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .navbar-link span:not(.navbar-icon) {
+                display: none;
+            }
+
+            .navbar-icon {
+                font-size: 1.1rem;
+            }
+
+            /* Container */
+            .container {
+                padding: 1rem 0.75rem;
+            }
+
+            /* Greeting */
+            .greeting {
+                margin-bottom: 1rem;
+            }
+
+            .greeting-text {
+                font-size: 1.75rem;
+            }
+
+            .greeting-date {
+                font-size: 0.9rem;
+            }
+
+            /* Cards */
+            .card {
+                padding: 1rem;
+                border-radius: 10px;
+            }
+
+            .card-title {
+                font-size: 1.05rem;
+            }
+
+            .card-link {
+                font-size: 0.75rem;
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+            }
+
+            /* Stats grid */
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+            }
+
+            .stat-item {
+                padding: 0.75rem 0.4rem;
+            }
+
+            .stat-icon {
+                font-size: 1.25rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .stat-label {
+                font-size: 0.7rem;
+            }
+
+            /* Event items */
+            .event-item {
+                padding: 0.75rem;
+                min-height: 44px;
+            }
+
+            .event-time {
+                font-size: 0.75rem;
+                min-width: 50px;
+            }
+
+            .event-title {
+                font-size: 0.85rem;
+            }
+
+            /* Goal items */
+            .goal-item {
+                padding: 0.75rem;
+                min-height: 60px;
+            }
+
+            .goal-name {
+                font-size: 0.85rem;
+            }
+
+            .goal-progress {
+                font-size: 0.75rem;
+            }
+
+            /* Note items */
+            .note-item {
+                padding: 0.75rem;
+                min-height: 44px;
+            }
+
+            .note-preview {
+                font-size: 0.8rem;
+            }
+
+            .note-meta {
+                font-size: 0.7rem;
+            }
+
+            /* Quick note input */
+            .quick-note-input {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .quick-note-input textarea {
+                font-size: 16px; /* Prevents iOS zoom */
+                min-height: 60px;
+            }
+
+            .quick-note-btn {
+                width: 100%;
+                min-height: 44px;
+                padding: 0.75rem;
+            }
+
+            /* Quick event input */
+            .quick-event-input {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .event-time-input {
+                width: 100%;
+                font-size: 16px;
+                min-height: 44px;
+            }
+
+            .event-title-input {
+                width: 100%;
+                font-size: 16px;
+                min-height: 44px;
+            }
+
+            .quick-event-btn {
+                width: 100%;
+                min-height: 44px;
+            }
+
+            /* Countdown section */
+            .countdown-list {
+                gap: 0.5rem;
+            }
+
+            .countdown-item {
+                padding: 0.75rem;
+                min-height: 44px;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .greeting-text {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                gap: 0.4rem;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="index.html" class="navbar-brand">My Day</a>
+            <div class="global-search-container">
+                <span class="global-search-icon">&#128269;</span>
+                <input type="text" id="globalSearchInput" class="global-search-input" placeholder="Search everything..." autocomplete="off">
+                <div class="global-search-results" id="globalSearchResults"></div>
+            </div>
+            <div class="navbar-links">
+                <a href="index.html" class="navbar-link active">
+                    <span class="navbar-icon">&#127968;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="projects/notes/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#128221;</span>
+                    <span>Notes</span>
+                </a>
+                <a href="projects/project-tracker/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#127919;</span>
+                    <span>Goals</span>
+                </a>
+                <a href="projects/calendar-sync/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#128197;</span>
+                    <span>Calendar</span>
+                </a>
+                <a href="projects/weekly-report/index.html" class="navbar-link">
+                    <span class="navbar-icon">&#128202;</span>
+                    <span>Reports</span>
+                </a>
+                <a href="help.html" class="navbar-link" title="Help">
+                    <span class="navbar-icon">&#10067;</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+        <div class="container">
+            <div class="greeting">
+                <h1 class="greeting-text" id="greetingText">Good morning</h1>
+                <p class="greeting-date" id="greetingDate"></p>
+            </div>
+
+            <div class="daily-ritual-strip" id="dailyRitualStrip">
+                <div class="daily-ritual-strip-left">
+                    <span class="daily-ritual-pill">Daily Ritual</span>
+                    <span class="daily-ritual-status pending" id="dailyRitualStatus">Pending - write your one-line check-in</span>
+                </div>
+                <span class="daily-ritual-streak" id="dailyRitualStreak">Streak: 0 days</span>
+            </div>
+
+            <div class="card daily-ritual-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#9997;&#65039;</span>
+                        One-Line Daily Check-In
+                    </h2>
+                </div>
+                <p class="daily-ritual-copy" id="dailyRitualCopy">Post one line now to lock in today and keep the streak alive.</p>
+                <div class="quick-note-input daily-ritual-input">
+                    <textarea id="dailyRitualText" placeholder="One line: what matters most today?" rows="2"></textarea>
+                    <button class="quick-note-btn" id="dailyRitualBtn" onclick="saveDailyRitualLine()">
+                        <span id="dailyRitualBtnText">Check in</span>
+                    </button>
+                </div>
+                <div class="daily-ritual-reminder-row">
+                    <label>
+                        <input type="checkbox" id="dailyReminderEnabled">
+                        Daily reminder
+                    </label>
+                    <input type="time" id="dailyReminderTime" value="18:30">
+                    <span class="daily-ritual-reminder-hint" id="dailyReminderHint"></span>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+            <!-- Today's Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#128197;</span>
+                        Today's Events
+                    </h2>
+                    <a href="projects/calendar-sync/index.html" class="card-link">View all &rarr;</a>
+                </div>
+                <div class="event-list" id="eventList">
+                    <div class="loading">Loading</div>
+                </div>
+                <div class="quick-event-input">
+                    <input type="time" id="quickEventTime" class="event-time-input">
+                    <input type="text" id="quickEventTitle" placeholder="Event title..." class="event-title-input">
+                    <button class="quick-event-btn" onclick="saveQuickEvent()">
+                        <span id="quickEventBtnText">Add</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Due Reminders -->
+            <div class="card" id="remindersCard" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#9200;</span>
+                        Due Reminders
+                    </h2>
+                    <a href="projects/notes/index.html" class="card-link">View all &rarr;</a>
+                </div>
+                <div class="reminder-list" id="reminderList"></div>
+            </div>
+
+            <!-- Goal Progress -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#127919;</span>
+                        Goal Progress
+                    </h2>
+                    <a href="projects/project-tracker/index.html" class="card-link">View all &rarr;</a>
+                </div>
+                <div class="goal-list" id="goalList">
+                    <div class="loading">Loading</div>
+                </div>
+            </div>
+
+            <!-- Recent Notes -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#128221;</span>
+                        Recent Notes
+                    </h2>
+                    <a href="projects/notes/index.html" class="card-link">View all &rarr;</a>
+                </div>
+                <div class="quick-note-input top">
+                    <textarea id="quickNoteText" placeholder="Quick note... (use #tags)" rows="2"></textarea>
+                    <button class="quick-note-btn" id="quickNoteBtn" onclick="saveQuickNote()">
+                        <span id="quickNoteBtnText">Post</span>
+                    </button>
+                </div>
+                <div class="note-list" id="noteList">
+                    <div class="loading">Loading</div>
+                </div>
+            </div>
+
+            <!-- Stats & Streak -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#128293;</span>
+                        Your Stats
+                    </h2>
+                    <button class="export-btn" onclick="exportData()" title="Export backup">
+                        &#128190; Export
+                    </button>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-item">
+                        <div class="stat-icon">&#128293;</div>
+                        <div class="stat-value streak" id="statStreak">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">&#128221;</div>
+                        <div class="stat-value" id="statNotes">0</div>
+                        <div class="stat-label">Total Notes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">&#127919;</div>
+                        <div class="stat-value" id="statGoals">0</div>
+                        <div class="stat-label">Active Goals</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">&#128197;</div>
+                        <div class="stat-value" id="statEvents">0</div>
+                        <div class="stat-label">Today's Events</div>
+                    </div>
+                </div>
+                <!-- Activity Heatmap -->
+                <div class="heatmap-section">
+                    <div class="heatmap-header">
+                        <span class="heatmap-title">Activity (12 weeks)</span>
+                        <div class="heatmap-legend">
+                            <span>Less</span>
+                            <div class="heatmap-legend-item level-0"></div>
+                            <div class="heatmap-legend-item level-1"></div>
+                            <div class="heatmap-legend-item level-2"></div>
+                            <div class="heatmap-legend-item level-3"></div>
+                            <div class="heatmap-legend-item level-4"></div>
+                            <span>More</span>
+                        </div>
+                    </div>
+                    <div class="heatmap-container">
+                        <div class="heatmap-grid" id="heatmapGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivational Quote -->
+            <div class="card quote-card">
+                <div class="quote-icon">&#128172;</div>
+                <div class="quote-text" id="quoteText">Loading inspiration...</div>
+                <div class="quote-author" id="quoteAuthor"></div>
+            </div>
+
+            <!-- Countdown to Upcoming Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">&#9203;</span>
+                        Coming Up
+                    </h2>
+                    <a href="projects/calendar-sync/index.html" class="card-link">Calendar &rarr;</a>
+                </div>
+                <div class="countdown-list" id="countdownList">
+                    <div class="loading">Loading</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Log Modal -->
+    <div class="modal-overlay" id="quickLogModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="quickLogTitle">Quick Log</h2>
+                <button class="modal-close" onclick="closeQuickLogModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Note</label>
+                <textarea class="form-input quick-log-textarea" id="quickLogText" placeholder="What did you accomplish?" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tag</label>
+                <input type="text" class="form-input" id="quickLogTags" readonly>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeQuickLogModal()">Cancel</button>
+                <button class="btn-save" onclick="saveQuickLog()">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API base URL - use relative path for both local and deployed
+        const API_BASE = window.location.pathname.includes('/notes/public/')
+            ? '/notes/public/api'
+            : '/api';
+
+        // Data storage
+        let notes = [];
+        let goals = [];
+        let events = [];
+        let googleEvents = {};
+        const DAILY_RITUAL_LAST_DONE_KEY = 'myday_daily_ritual_last_done';
+        const DAILY_RITUAL_STREAK_KEY = 'myday_daily_ritual_streak';
+        const DAILY_RITUAL_REMINDER_ENABLED_KEY = 'myday_daily_ritual_reminder_enabled';
+        const DAILY_RITUAL_REMINDER_TIME_KEY = 'myday_daily_ritual_reminder_time';
+        const DAILY_RITUAL_LAST_REMINDER_KEY = 'myday_daily_ritual_last_reminder';
+
+        // Motivational quotes
+        const quotes = [
+            // Muhammad Ali Jinnah
+            { text: "With faith, discipline and selfless devotion to duty, there is nothing worthwhile that you cannot achieve.", author: "Muhammad Ali Jinnah" },
+            { text: "Failure is a word unknown to me.", author: "Muhammad Ali Jinnah" },
+            { text: "No nation can rise to the height of glory unless your women are side by side with you.", author: "Muhammad Ali Jinnah" },
+            { text: "Think a hundred times before you take a decision, but once that decision is taken, stand by it as one man.", author: "Muhammad Ali Jinnah" },
+            { text: "There is no power on earth that can undo Pakistan.", author: "Muhammad Ali Jinnah" },
+            { text: "Expect the best, prepare for the worst.", author: "Muhammad Ali Jinnah" },
+            { text: "You have to stand guard over the development and maintenance of democracy.", author: "Muhammad Ali Jinnah" },
+
+            // David Goggins
+            { text: "Don't stop when you're tired. Stop when you're done.", author: "David Goggins" },
+            { text: "The only way to grow is to suffer.", author: "David Goggins" },
+            { text: "You are in danger of living a life so comfortable and soft that you will die without ever realizing your potential.", author: "David Goggins" },
+            { text: "It's a lot more than mind over matter. It takes relentless self-discipline to schedule suffering into your day.", author: "David Goggins" },
+            { text: "The most important conversations you'll ever have are the ones you'll have with yourself.", author: "David Goggins" },
+            { text: "We live in a world where mediocrity is often rewarded. Don't be that guy.", author: "David Goggins" },
+            { text: "You want to be uncommon amongst uncommon people. Period.", author: "David Goggins" },
+            { text: "Suffering is the true test of life.", author: "David Goggins" },
+            { text: "Nobody cares what you did yesterday. What have you done today to better yourself?", author: "David Goggins" },
+            { text: "The only person who was going to turn my life around was me.", author: "David Goggins" },
+            { text: "We're either getting better or we're getting worse.", author: "David Goggins" },
+            { text: "Motivation is crap. Motivation comes and goes. When you're driven, whatever is in front of you will get destroyed.", author: "David Goggins" },
+
+            // Marcus Aurelius
+            { text: "You have power over your mind - not outside events. Realize this, and you will find strength.", author: "Marcus Aurelius" },
+            { text: "The happiness of your life depends upon the quality of your thoughts.", author: "Marcus Aurelius" },
+            { text: "Waste no more time arguing about what a good man should be. Be one.", author: "Marcus Aurelius" },
+            { text: "Very little is needed to make a happy life; it is all within yourself, in your way of thinking.", author: "Marcus Aurelius" },
+            { text: "The best revenge is not to be like your enemy.", author: "Marcus Aurelius" },
+            { text: "Accept the things to which fate binds you, and love the people with whom fate brings you together.", author: "Marcus Aurelius" },
+            { text: "When you arise in the morning, think of what a precious privilege it is to be alive.", author: "Marcus Aurelius" },
+            { text: "Never let the future disturb you. You will meet it with the same weapons of reason.", author: "Marcus Aurelius" },
+            { text: "The soul becomes dyed with the color of its thoughts.", author: "Marcus Aurelius" },
+            { text: "If it is not right, do not do it. If it is not true, do not say it.", author: "Marcus Aurelius" },
+            { text: "How much more grievous are the consequences of anger than the causes of it.", author: "Marcus Aurelius" },
+            { text: "The object of life is not to be on the side of the majority, but to escape finding oneself in the ranks of the insane.", author: "Marcus Aurelius" },
+
+            // Socrates
+            { text: "The unexamined life is not worth living.", author: "Socrates" },
+            { text: "I cannot teach anybody anything. I can only make them think.", author: "Socrates" },
+            { text: "To find yourself, think for yourself.", author: "Socrates" },
+            { text: "Be kind, for everyone you meet is fighting a hard battle.", author: "Socrates" },
+            { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates" },
+            { text: "Strong minds discuss ideas, average minds discuss events, weak minds discuss people.", author: "Socrates" },
+            { text: "He who is not contented with what he has, would not be contented with what he would like to have.", author: "Socrates" },
+            { text: "Education is the kindling of a flame, not the filling of a vessel.", author: "Socrates" },
+            { text: "Wonder is the beginning of wisdom.", author: "Socrates" },
+            { text: "Know thyself.", author: "Socrates" },
+
+            // Stoic Philosophy
+            { text: "We suffer more often in imagination than in reality.", author: "Seneca" },
+            { text: "It is not that we have a short time to live, but that we waste a lot of it.", author: "Seneca" },
+            { text: "Difficulties strengthen the mind, as labor does the body.", author: "Seneca" },
+            { text: "Luck is what happens when preparation meets opportunity.", author: "Seneca" },
+            { text: "No person has the power to have everything they want, but it is in their power not to want what they don't have.", author: "Seneca" },
+            { text: "He suffers more than necessary, who suffers before it is necessary.", author: "Seneca" },
+            { text: "Man is not worried by real problems so much as by his imagined anxieties about real problems.", author: "Epictetus" },
+            { text: "First say to yourself what you would be; and then do what you have to do.", author: "Epictetus" },
+            { text: "It's not what happens to you, but how you react to it that matters.", author: "Epictetus" },
+            { text: "Don't explain your philosophy. Embody it.", author: "Epictetus" },
+            { text: "No man is free who is not master of himself.", author: "Epictetus" },
+            { text: "Make the best use of what is in your power, and take the rest as it happens.", author: "Epictetus" },
+            { text: "The greater the difficulty, the more glory in surmounting it.", author: "Epictetus" },
+
+            // Other inspirational figures
+            { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+            { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+            { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+            { text: "Your time is limited, don't waste it living someone else's life.", author: "Steve Jobs" },
+            { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb" },
+            { text: "A year from now you'll wish you had started today.", author: "Karen Lamb" },
+            { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+            { text: "Either you run the day or the day runs you.", author: "Jim Rohn" },
+            { text: "Small daily improvements are the key to staggering long-term results.", author: "Robin Sharma" },
+            { text: "What we fear doing most is usually what we most need to do.", author: "Tim Ferriss" }
+        ];
+
+        let currentQuoteIndex = 0;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateGreeting();
+            initDailyRitualControls();
+            renderQuote();
+            loadAllData();
+            setInterval(maybeSendDailyRitualReminder, 60000);
+        });
+
+        function getLocalDateString(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getDateOffsetString(baseDateString, dayOffset) {
+            const [year, month, day] = baseDateString.split('-').map(Number);
+            const date = new Date(year, month - 1, day);
+            date.setDate(date.getDate() + dayOffset);
+            return getLocalDateString(date);
+        }
+
+        function getDailyRitualStatus() {
+            const lastDone = localStorage.getItem(DAILY_RITUAL_LAST_DONE_KEY);
+            const today = getLocalDateString();
+            const yesterday = getDateOffsetString(today, -1);
+
+            if (lastDone === today) return 'done';
+            if (!lastDone || lastDone === yesterday) return 'pending';
+            return 'missed';
+        }
+
+        function getDisplayRitualStreak() {
+            const streak = parseInt(localStorage.getItem(DAILY_RITUAL_STREAK_KEY) || '0', 10) || 0;
+            const lastDone = localStorage.getItem(DAILY_RITUAL_LAST_DONE_KEY);
+            const today = getLocalDateString();
+            const yesterday = getDateOffsetString(today, -1);
+            return (lastDone === today || lastDone === yesterday) ? streak : 0;
+        }
+
+        function markDailyRitualDoneToday() {
+            const today = getLocalDateString();
+            const yesterday = getDateOffsetString(today, -1);
+            const lastDone = localStorage.getItem(DAILY_RITUAL_LAST_DONE_KEY);
+            const existingStreak = parseInt(localStorage.getItem(DAILY_RITUAL_STREAK_KEY) || '0', 10) || 0;
+
+            if (lastDone === today) return existingStreak || 1;
+
+            const nextStreak = (lastDone === yesterday) ? existingStreak + 1 : 1;
+            localStorage.setItem(DAILY_RITUAL_LAST_DONE_KEY, today);
+            localStorage.setItem(DAILY_RITUAL_STREAK_KEY, String(nextStreak));
+            return nextStreak;
+        }
+
+        function renderDailyRitualStatus() {
+            const status = getDailyRitualStatus();
+            const streak = getDisplayRitualStreak();
+            const statusEl = document.getElementById('dailyRitualStatus');
+            const streakEl = document.getElementById('dailyRitualStreak');
+            const copyEl = document.getElementById('dailyRitualCopy');
+
+            if (!statusEl || !streakEl || !copyEl) return;
+
+            statusEl.classList.remove('done', 'pending', 'missed');
+            statusEl.classList.add(status);
+
+            if (status === 'done') {
+                statusEl.textContent = 'Done today - nice consistency.';
+                copyEl.textContent = 'Locked in for today. Add another line anytime, but your streak is secured.';
+            } else if (status === 'pending') {
+                statusEl.textContent = 'Pending - write your one-line check-in';
+                copyEl.textContent = 'Post one line now to lock in today and keep the streak alive.';
+            } else {
+                statusEl.textContent = 'Missed yesterday - reset with one line now';
+                copyEl.textContent = 'No problem - one line right now starts the streak again.';
+            }
+
+            streakEl.textContent = `Streak: ${streak} day${streak === 1 ? '' : 's'}`;
+        }
+
+        function maybeSendDailyRitualReminder() {
+            const reminderEnabled = localStorage.getItem(DAILY_RITUAL_REMINDER_ENABLED_KEY) === 'true';
+            const reminderTime = localStorage.getItem(DAILY_RITUAL_REMINDER_TIME_KEY) || '18:30';
+            const status = getDailyRitualStatus();
+            const today = getLocalDateString();
+            const lastReminderDate = localStorage.getItem(DAILY_RITUAL_LAST_REMINDER_KEY);
+            const hintEl = document.getElementById('dailyReminderHint');
+
+            if (!reminderEnabled || status === 'done' || lastReminderDate === today) return;
+
+            const now = new Date();
+            const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            if (nowTime < reminderTime) return;
+
+            if (!('Notification' in window)) {
+                if (hintEl) hintEl.textContent = 'Browser alerts unsupported, using in-page reminder only.';
+                localStorage.setItem(DAILY_RITUAL_LAST_REMINDER_KEY, today);
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                new Notification('My Day check-in', {
+                    body: 'Write one line to complete today.',
+                    tag: 'myday-daily-ritual'
+                });
+                if (hintEl) hintEl.textContent = 'Reminder sent for today.';
+                localStorage.setItem(DAILY_RITUAL_LAST_REMINDER_KEY, today);
+            } else if (Notification.permission === 'denied') {
+                if (hintEl) hintEl.textContent = 'Notifications blocked. Keep this tab pinned for reminders.';
+            }
+        }
+
+        function initDailyRitualControls() {
+            const enabledEl = document.getElementById('dailyReminderEnabled');
+            const timeEl = document.getElementById('dailyReminderTime');
+            const hintEl = document.getElementById('dailyReminderHint');
+
+            if (!enabledEl || !timeEl) return;
+
+            const storedEnabled = localStorage.getItem(DAILY_RITUAL_REMINDER_ENABLED_KEY);
+            const storedTime = localStorage.getItem(DAILY_RITUAL_REMINDER_TIME_KEY) || '18:30';
+
+            enabledEl.checked = storedEnabled === 'true';
+            timeEl.value = storedTime;
+
+            enabledEl.addEventListener('change', async () => {
+                localStorage.setItem(DAILY_RITUAL_REMINDER_ENABLED_KEY, enabledEl.checked ? 'true' : 'false');
+                if (enabledEl.checked && 'Notification' in window && Notification.permission === 'default') {
+                    const permission = await Notification.requestPermission();
+                    if (permission === 'denied' && hintEl) {
+                        hintEl.textContent = 'Notifications denied. You will still see in-page prompts.';
+                    }
+                }
+                maybeSendDailyRitualReminder();
+            });
+
+            timeEl.addEventListener('change', () => {
+                localStorage.setItem(DAILY_RITUAL_REMINDER_TIME_KEY, timeEl.value || '18:30');
+                maybeSendDailyRitualReminder();
+            });
+
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    hintEl.textContent = 'Browser reminder active.';
+                } else if (Notification.permission === 'denied') {
+                    hintEl.textContent = 'Notifications blocked. In-page reminder mode.';
+                } else {
+                    hintEl.textContent = 'Enable reminders to request notification permission.';
+                }
+            } else {
+                hintEl.textContent = 'Browser alerts unsupported, in-page reminder mode.';
+            }
+        }
+
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting;
+            if (hour >= 5 && hour < 12) greeting = 'Good morning, Haider';
+            else if (hour >= 12 && hour < 17) greeting = 'Good afternoon, Haider';
+            else if (hour >= 17 && hour < 21) greeting = 'Good evening, Haider';
+            else greeting = 'Hey, Haider';
+
+            document.getElementById('greetingText').textContent = greeting;
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('greetingDate').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+
+        // Export all data as JSON backup
+        async function exportData() {
+            try {
+                const [notesRes, goalsRes, eventsRes] = await Promise.all([
+                    fetch(`${API_BASE}/notes`).then(r => r.json()).catch(() => []),
+                    fetch(`${API_BASE}/projects`).then(r => r.json()).catch(() => []),
+                    fetch(`${API_BASE}/calendar-events`).then(r => r.json()).catch(() => ({}))
+                ]);
+
+                const backup = {
+                    exportDate: new Date().toISOString(),
+                    notes: notesRes,
+                    goals: goalsRes,
+                    events: eventsRes
+                };
+
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `myday-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error('Export failed:', error);
+                alert('Failed to export data');
+            }
+        }
+
+        async function loadAllData() {
+            try {
+                // Load all data in parallel
+                const [notesRes, goalsRes, eventsRes, googleRes] = await Promise.all([
+                    fetch(`${API_BASE}/notes`).then(r => r.json()).catch(() => []),
+                    fetch(`${API_BASE}/projects`).then(r => r.json()).catch(() => []),
+                    fetch(`${API_BASE}/calendar-events`).then(r => r.json()).catch(() => ({})),
+                    fetch(`${API_BASE}/google-calendar`).then(r => r.json()).catch(() => [])
+                ]);
+
+                notes = notesRes || [];
+                goals = goalsRes || [];
+                // eventsRes contains { events: {...}, recurringEvents: [...] }
+                events = eventsRes.events || eventsRes || {};
+
+                // Group Google events by date
+                googleEvents = {};
+                (googleRes || []).forEach(event => {
+                    if (!event.date) return;
+                    if (!googleEvents[event.date]) {
+                        googleEvents[event.date] = [];
+                    }
+                    googleEvents[event.date].push({
+                        title: event.title,
+                        time: event.time || '',
+                        endTime: event.endTime || '',
+                        isAllDay: event.isAllDay || false,
+                        isGoogle: true,
+                        description: event.description || '',
+                        location: event.location || '',
+                        includeInCountdown: event.includeInCountdown !== false // Default to true for Google events
+                    });
+                });
+
+                renderEvents();
+                renderReminders();
+                renderGoals();
+                renderNotes();
+                renderStats();
+                renderCountdown();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            } finally {
+                renderDailyRitualStatus();
+                maybeSendDailyRitualReminder();
+            }
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('eventList');
+
+            // Get today's date in YYYY-MM-DD format (to match calendar storage)
+            const today = new Date();
+            const todayStr = today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+
+            // Events is an object with date keys: { "2024-01-23": [{title, time}, ...] }
+            const rawEvents = events[todayStr] || [];
+            // Add original index to each event for editing
+            const localEvents = rawEvents.map((e, i) => ({ ...e, _index: i, isGoogle: false }));
+
+            // Add Google events for today
+            const googleEventsToday = (googleEvents[todayStr] || []).map(e => ({ ...e, isGoogle: true }));
+
+            // Combine and sort by time
+            const todayEvents = [...localEvents, ...googleEventsToday]
+                .sort((a, b) => {
+                    if (a.time && b.time) return a.time.localeCompare(b.time);
+                    if (!a.time) return 1;
+                    if (!b.time) return -1;
+                    return 0;
+                });
+
+            if (todayEvents.length === 0) {
+                container.innerHTML = '<div class="event-empty">No events today. Enjoy your free time!</div>';
+                return;
+            }
+
+            container.innerHTML = todayEvents.slice(0, 6).map(event => {
+                if (event.isGoogle) {
+                    return `
+                        <div class="event-item event-google" onclick="showGoogleEventModalDashboard(${JSON.stringify(event).replace(/"/g, '&quot;')})">
+                            <span class="event-time">${event.time || 'All day'}</span>
+                            <span class="event-title">${escapeHtml(event.title)}</span>
+                            <span class="google-badge">G</span>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="event-item" onclick="openEditEventModal('${todayStr}', ${event._index})">
+                            <span class="event-time">${event.time || 'All day'}</span>
+                            <span class="event-title">${escapeHtml(event.title)}</span>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function renderReminders() {
+            const container = document.getElementById('reminderList');
+            const card = document.getElementById('remindersCard');
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+
+            // Find notes with reminders that are due today or overdue
+            const dueReminders = notes.filter(note => {
+                if (!note.reminder) return false;
+                const reminderDate = new Date(note.reminder);
+                return reminderDate <= new Date(todayStr + 'T23:59:59');
+            }).sort((a, b) => new Date(a.reminder) - new Date(b.reminder));
+
+            if (dueReminders.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+
+            card.style.display = 'block';
+            container.innerHTML = dueReminders.slice(0, 5).map(note => {
+                const reminderDate = new Date(note.reminder);
+                const isOverdue = reminderDate < new Date(todayStr + 'T00:00:00');
+                const isDueToday = !isOverdue && reminderDate.toISOString().split('T')[0] === todayStr;
+                const statusClass = isOverdue ? 'overdue' : isDueToday ? 'due-today' : '';
+
+                const timeStr = isOverdue
+                    ? formatRelativeDate(reminderDate)
+                    : reminderDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+                const textPreview = (note.text || '').replace(/@\w+/g, '').substring(0, 80);
+
+                return `
+                    <div class="reminder-item ${statusClass}" onclick="window.location.href='projects/notes/index.html'">
+                        <span class="reminder-time">${isOverdue ? '! ' : ''}${timeStr}</span>
+                        <span class="reminder-text">${escapeHtml(textPreview)}</span>
+                        <button class="reminder-dismiss" onclick="event.stopPropagation(); dismissReminder(${note.id})" title="Dismiss">&times;</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatRelativeDate(date) {
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            if (days === 0) return 'Earlier';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return days + 'd ago';
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        async function dismissReminder(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (note) {
+                note.reminder = null;
+                // Save to server
+                try {
+                    await fetch(API_BASE + '/notes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(notes)
+                    });
+                    renderReminders();
+                } catch (e) {
+                    console.error('Failed to dismiss reminder:', e);
+                }
+            }
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalList');
+
+            // Filter active goals (not archived)
+            const activeGoals = goals.filter(g => !g.archived);
+
+            if (activeGoals.length === 0) {
+                container.innerHTML = '<div class="goal-empty">No active goals. Set one to get started!</div>';
+                return;
+            }
+
+            container.innerHTML = activeGoals.slice(0, 4).map(goal => {
+                const progress = calculateGoalProgress(goal);
+                const typeIcon = goal.type === 'habit' ? '&#128260;' : goal.type === 'outcome' ? '&#128200;' : '&#127937;';
+
+                // For habits, open quick log modal; for others, go to goals page
+                const clickAction = goal.type === 'habit' && goal.tag
+                    ? `openQuickLog('${goal.tag}')`
+                    : `window.location.href='projects/project-tracker/index.html#goal-${goal.id}'`;
+
+                const doneBtn = goal.type === 'habit' && goal.tag
+                    ? `<button class="habit-done-btn" onclick="event.stopPropagation(); quickDone('${goal.tag}')" title="Mark done for today">&#10003;</button>`
+                    : '';
+
+                return `
+                    <div class="goal-item" onclick="${clickAction}">
+                        <div class="goal-header">
+                            <span class="goal-name">
+                                ${typeIcon} ${escapeHtml(goal.name)}
+                            </span>
+                            <div class="goal-header-right">
+                                ${doneBtn}
+                                <span class="goal-progress">${progress}%</span>
+                            </div>
+                        </div>
+                        <div class="goal-progress-bar">
+                            <div class="goal-progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateGoalProgress(goal) {
+            if (goal.type === 'habit') {
+                // For habits, calculate based on this week's activity
+                const thisWeekCount = getThisWeekCount(goal);
+                const target = goal.targetPerWeek || 7;
+                return Math.min(100, Math.round((thisWeekCount / target) * 100));
+            } else if (goal.type === 'outcome') {
+                // For outcome goals, handle both increasing and decreasing goals
+                const current = goal.currentValue || 0;
+                const target = goal.targetValue || 100;
+                const start = goal.startValue !== undefined ? goal.startValue : 0;
+
+                const isDecreasing = start > target; // e.g., weight: 200 -> 180
+                if (isDecreasing) {
+                    const totalChange = start - target;
+                    const currentChange = start - current;
+                    return totalChange > 0 ? Math.min(100, Math.max(0, Math.round((currentChange / totalChange) * 100))) : 0;
+                } else {
+                    const totalChange = target - start;
+                    const currentChange = current - start;
+                    return totalChange > 0 ? Math.min(100, Math.max(0, Math.round((currentChange / totalChange) * 100))) : 0;
+                }
+            } else if (goal.type === 'milestone') {
+                // For milestones, calculate completed/total
+                if (!goal.milestones || goal.milestones.length === 0) return 0;
+                const completed = goal.milestones.filter(m => m.completed).length;
+                return Math.round((completed / goal.milestones.length) * 100);
+            }
+            return 0;
+        }
+
+        function getThisWeekCount(goal) {
+            if (!goal.tag) return 0;
+            const tagLower = goal.tag.toLowerCase();
+            const now = new Date();
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+
+            // Count unique days with notes this week
+            const uniqueDays = new Set();
+            notes.forEach(note => {
+                if (!note.tags) return;
+                const noteDate = new Date(note.timestamp);
+                if (noteDate >= weekStart && note.tags.some(t => t.toLowerCase() === tagLower)) {
+                    uniqueDays.add(noteDate.toDateString());
+                }
+            });
+            return uniqueDays.size;
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('noteList');
+
+            if (notes.length === 0) {
+                container.innerHTML = '<div class="note-empty">No notes yet. Start writing!</div>';
+                return;
+            }
+
+            // Sort by timestamp, most recent first
+            const sortedNotes = [...notes]
+                .filter(n => !n.isArchived)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            container.innerHTML = sortedNotes.slice(0, 5).map(note => {
+                const preview = note.text.split('\n')[0].substring(0, 60);
+                const timeAgo = getTimeAgo(new Date(note.timestamp));
+                const tags = note.tags && note.tags.length > 0
+                    ? note.tags.slice(0, 2).map(t => `<span class="note-tag">${t}</span>`).join(' ')
+                    : '';
+
+                return `
+                    <div class="note-item" onclick="window.location.href='projects/notes/index.html'">
+                        <div class="note-preview">${escapeHtml(preview)}${note.text.length > 60 ? '...' : ''}</div>
+                        <div class="note-meta">
+                            <span>${timeAgo}</span>
+                            ${tags}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStats() {
+            // Calculate streak
+            const streak = calculateStreak();
+            document.getElementById('statStreak').textContent = streak;
+
+            // Total notes (non-archived)
+            const totalNotes = notes.filter(n => !n.isArchived).length;
+            document.getElementById('statNotes').textContent = totalNotes;
+
+            // Active goals
+            const activeGoals = goals.filter(g => !g.archived).length;
+            document.getElementById('statGoals').textContent = activeGoals;
+
+            // Today's events (events is an object with date keys)
+            const today = new Date();
+            const todayStr = today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+            const todayEventsCount = (events[todayStr] || []).length;
+            document.getElementById('statEvents').textContent = todayEventsCount;
+
+            // Render activity heatmap
+            renderHeatmap();
+        }
+
+        function calculateStreak() {
+            if (notes.length === 0) return 0;
+
+            // Group notes by date
+            const notesByDate = {};
+            notes.forEach(note => {
+                const date = new Date(note.timestamp).toDateString();
+                notesByDate[date] = true;
+            });
+
+            // Count consecutive days from today (or yesterday if no notes today)
+            let streak = 0;
+            let currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+
+            // Check if there's a note today
+            if (!notesByDate[currentDate.toDateString()]) {
+                // Check yesterday
+                currentDate.setDate(currentDate.getDate() - 1);
+                if (!notesByDate[currentDate.toDateString()]) {
+                    return 0; // No notes today or yesterday
+                }
+            }
+
+            // Count streak
+            while (notesByDate[currentDate.toDateString()]) {
+                streak++;
+                currentDate.setDate(currentDate.getDate() - 1);
+            }
+
+            return streak;
+        }
+
+        function renderHeatmap() {
+            const container = document.getElementById('heatmapGrid');
+            if (!container) return;
+
+            // Count notes per day
+            const notesPerDay = {};
+            notes.forEach(note => {
+                if (note.isArchived) return;
+                const date = new Date(note.timestamp);
+                const dateStr = date.toISOString().split('T')[0];
+                notesPerDay[dateStr] = (notesPerDay[dateStr] || 0) + 1;
+            });
+
+            // Generate last 12 weeks (84 days)
+            const weeks = [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Start from 12 weeks ago, aligned to Sunday
+            const startDate = new Date(today);
+            startDate.setDate(today.getDate() - 83);
+            // Align to Sunday
+            startDate.setDate(startDate.getDate() - startDate.getDay());
+
+            let currentDate = new Date(startDate);
+            let currentWeek = [];
+
+            while (currentDate <= today) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                const count = notesPerDay[dateStr] || 0;
+                const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
+
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const tooltip = `${dayNames[currentDate.getDay()]}, ${currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${count} note${count !== 1 ? 's' : ''}`;
+
+                currentWeek.push({
+                    date: dateStr,
+                    count: count,
+                    level: level,
+                    tooltip: tooltip
+                });
+
+                // New week on Sunday
+                if (currentDate.getDay() === 6) {
+                    weeks.push(currentWeek);
+                    currentWeek = [];
+                }
+
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+
+            // Add remaining days
+            if (currentWeek.length > 0) {
+                weeks.push(currentWeek);
+            }
+
+            // Render weeks
+            container.innerHTML = weeks.map(week => `
+                <div class="heatmap-week">
+                    ${week.map(day => `
+                        <div class="heatmap-day level-${day.level}" data-tooltip="${day.tooltip}"></div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+
+            if (seconds < 60) return 'just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+            if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
+
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderQuote() {
+            // Shuffle quotes on page load based on session
+            if (!window.shuffledQuotes) {
+                window.shuffledQuotes = [...quotes].sort(() => Math.random() - 0.5);
+            }
+
+            const quote = window.shuffledQuotes[currentQuoteIndex];
+            const quoteText = document.getElementById('quoteText');
+            const quoteAuthor = document.getElementById('quoteAuthor');
+
+            // Fade out
+            quoteText.style.opacity = '0';
+            quoteAuthor.style.opacity = '0';
+
+            setTimeout(() => {
+                quoteText.textContent = `"${quote.text}"`;
+                quoteAuthor.textContent = `- ${quote.author}`;
+                // Fade in
+                quoteText.style.opacity = '1';
+                quoteAuthor.style.opacity = '1';
+            }, 300);
+        }
+
+        function rotateQuote() {
+            currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+            renderQuote();
+        }
+
+        // Auto-rotate quotes every 30 seconds
+        setInterval(rotateQuote, 30000);
+
+        function renderCountdown() {
+            const container = document.getElementById('countdownList');
+            if (!container) return;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Get all future events from calendar (local events)
+            const futureEvents = [];
+
+            Object.keys(events).forEach(dateStr => {
+                const eventDate = new Date(dateStr + 'T00:00:00');
+                if (eventDate >= today) {
+                    events[dateStr].forEach((event, index) => {
+                        futureEvents.push({
+                            ...event,
+                            date: dateStr,
+                            dateObj: eventDate,
+                            _index: index,
+                            isGoogle: false
+                        });
+                    });
+                }
+            });
+
+            // Add Google events
+            Object.keys(googleEvents).forEach(dateStr => {
+                const eventDate = new Date(dateStr + 'T00:00:00');
+                if (eventDate >= today) {
+                    googleEvents[dateStr].forEach((event) => {
+                        futureEvents.push({
+                            ...event,
+                            date: dateStr,
+                            dateObj: eventDate,
+                            isGoogle: true
+                        });
+                    });
+                }
+            });
+
+            // Sort by date
+            futureEvents.sort((a, b) => a.dateObj - b.dateObj);
+
+            // Filter out today's events (they're shown in "Today's Events") and events not marked for countdown
+            const todayStr = today.toISOString().split('T')[0];
+            const upcomingEvents = futureEvents.filter(e => e.date !== todayStr && e.includeInCountdown !== false);
+
+            if (upcomingEvents.length === 0) {
+                container.innerHTML = '<div class="countdown-empty">No upcoming events. Add some in Calendar!</div>';
+                return;
+            }
+
+            container.innerHTML = upcomingEvents.slice(0, 4).map(event => {
+                const daysUntil = Math.ceil((event.dateObj - today) / (1000 * 60 * 60 * 24));
+                const dayLabel = daysUntil === 1 ? 'day' : 'days';
+
+                // Urgency class based on days until
+                let urgencyClass = 'later';
+                let urgencyWidth = 20;
+                if (daysUntil <= 3) {
+                    urgencyClass = 'urgent';
+                    urgencyWidth = 100;
+                } else if (daysUntil <= 7) {
+                    urgencyClass = 'soon';
+                    urgencyWidth = 70;
+                } else if (daysUntil <= 21) {
+                    urgencyClass = 'upcoming';
+                    urgencyWidth = 45;
+                }
+
+                const dateDisplay = event.dateObj.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                const googleBadge = event.isGoogle ? '<span class="google-badge-small">G</span>' : '';
+
+                if (event.isGoogle) {
+                    return `
+                        <div class="countdown-item ${urgencyClass}" onclick="showGoogleEventModalDashboard(${JSON.stringify(event).replace(/"/g, '&quot;')})">
+                            <div class="countdown-urgency-bar" style="width: ${urgencyWidth}%"></div>
+                            <div class="countdown-days">
+                                <div class="countdown-days-number">${daysUntil}</div>
+                                <div class="countdown-days-label">${dayLabel}</div>
+                            </div>
+                            <div class="countdown-info">
+                                <div class="countdown-title">${escapeHtml(event.title)}${googleBadge}</div>
+                                <div class="countdown-date">${dateDisplay}${event.time ? ' at ' + event.time : ''}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="countdown-item ${urgencyClass}" onclick="openCountdownModal('${event.date}', ${event._index})">
+                            <div class="countdown-urgency-bar" style="width: ${urgencyWidth}%"></div>
+                            <div class="countdown-days">
+                                <div class="countdown-days-number">${daysUntil}</div>
+                                <div class="countdown-days-label">${dayLabel}</div>
+                            </div>
+                            <div class="countdown-info">
+                                <div class="countdown-title">${escapeHtml(event.title)}</div>
+                                <div class="countdown-date">${dateDisplay}${event.time ? ' at ' + event.time : ''}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // Quick note saving
+        async function saveDailyRitualLine() {
+            const textarea = document.getElementById('dailyRitualText');
+            const btn = document.getElementById('dailyRitualBtnText');
+            const text = textarea ? textarea.value.trim() : '';
+
+            if (!text) return;
+
+            const tagRegex = /#[\w\/]+/g;
+            const tags = text.match(tagRegex) || [];
+            if (!tags.includes('#daily')) tags.push('#daily');
+
+            const newNote = {
+                id: Date.now(),
+                text: text,
+                timestamp: new Date().toISOString(),
+                tags: tags,
+                isPinned: false,
+                isStarred: false,
+                isArchived: false,
+                colorLabel: null
+            };
+
+            notes.unshift(newNote);
+
+            try {
+                btn.textContent = '...';
+                const response = await fetch(`${API_BASE}/notes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(notes)
+                });
+
+                if (!response.ok) throw new Error('Daily check-in failed');
+
+                markDailyRitualDoneToday();
+                textarea.value = '';
+                btn.textContent = '\u2713';
+                document.getElementById('dailyRitualBtn').classList.add('success');
+
+                renderNotes();
+                renderStats();
+                renderDailyRitualStatus();
+                maybeSendDailyRitualReminder();
+
+                setTimeout(() => {
+                    btn.textContent = 'Check in';
+                    document.getElementById('dailyRitualBtn').classList.remove('success');
+                }, 1500);
+            } catch (error) {
+                console.error('Error saving daily ritual:', error);
+                btn.textContent = 'Error';
+                notes.shift();
+                setTimeout(() => {
+                    btn.textContent = 'Check in';
+                }, 1500);
+            }
+        }
+
+        async function saveQuickNote() {
+            const textarea = document.getElementById('quickNoteText');
+            const btn = document.getElementById('quickNoteBtnText');
+            const text = textarea.value.trim();
+
+            if (!text) return;
+
+            // Extract tags from text
+            const tagRegex = /#[\w\/]+/g;
+            const tags = text.match(tagRegex) || [];
+
+            // Create new note
+            const newNote = {
+                id: Date.now(),
+                text: text,
+                timestamp: new Date().toISOString(),
+                tags: tags,
+                isPinned: false,
+                isStarred: false,
+                isArchived: false,
+                colorLabel: null
+            };
+
+            // Add to notes array
+            notes.unshift(newNote);
+
+            // Save to server
+            try {
+                btn.textContent = '...';
+                const response = await fetch(`${API_BASE}/notes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(notes)
+                });
+
+                if (response.ok) {
+                    btn.textContent = '\u2713';
+                    document.getElementById('quickNoteBtn').classList.add('success');
+                    textarea.value = '';
+
+                    // Re-render notes and stats
+                    renderNotes();
+                    renderStats();
+                    renderDailyRitualStatus();
+
+                    // Reset button after delay
+                    setTimeout(() => {
+                        btn.textContent = 'Post';
+                        document.getElementById('quickNoteBtn').classList.remove('success');
+                    }, 1500);
+                } else {
+                    throw new Error('Post failed');
+                }
+            } catch (error) {
+                console.error('Error posting note:', error);
+                btn.textContent = 'Error';
+                // Remove the note we added
+                notes.shift();
+                setTimeout(() => {
+                    btn.textContent = 'Post';
+                }, 1500);
+            }
+        }
+
+        // Allow Ctrl+Enter to post note
+        document.addEventListener('DOMContentLoaded', () => {
+            const textarea = document.getElementById('quickNoteText');
+            if (textarea) {
+                textarea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        saveQuickNote();
+                    }
+                });
+            }
+
+            const ritualTextarea = document.getElementById('dailyRitualText');
+            if (ritualTextarea) {
+                ritualTextarea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        saveDailyRitualLine();
+                    }
+                });
+            }
+
+            // Allow Enter to save event
+            const eventTitle = document.getElementById('quickEventTitle');
+            if (eventTitle) {
+                eventTitle.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveQuickEvent();
+                    }
+                });
+            }
+
+            // Set default time to nearest 30 minutes
+            const timeInput = document.getElementById('quickEventTime');
+            if (timeInput) {
+                const now = new Date();
+                let hours = now.getHours();
+                let minutes = now.getMinutes();
+
+                // Round to nearest 30 minutes
+                if (minutes < 15) {
+                    minutes = 0;
+                } else if (minutes < 45) {
+                    minutes = 30;
+                } else {
+                    minutes = 0;
+                    hours = (hours + 1) % 24;
+                }
+
+                const defaultTime = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0');
+                timeInput.value = defaultTime;
+            }
+        });
+
+        // Quick event saving
+        async function saveQuickEvent() {
+            const timeInput = document.getElementById('quickEventTime');
+            const titleInput = document.getElementById('quickEventTitle');
+            const btn = document.getElementById('quickEventBtnText');
+
+            const title = titleInput.value.trim();
+            if (!title) return;
+
+            const time = timeInput.value || null;
+
+            // Get today's date in YYYY-MM-DD format
+            const today = new Date();
+            const todayStr = today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+
+            // Create new event
+            const newEvent = {
+                title: title,
+                time: time
+            };
+
+            // Add to today's events
+            if (!events[todayStr]) {
+                events[todayStr] = [];
+            }
+            events[todayStr].push(newEvent);
+
+            // Sort by time
+            events[todayStr].sort((a, b) => {
+                if (a.time && b.time) return a.time.localeCompare(b.time);
+                if (a.time) return -1;
+                if (b.time) return 1;
+                return 0;
+            });
+
+            // Save to server
+            try {
+                btn.textContent = '...';
+                const response = await fetch(`${API_BASE}/calendar-events`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(events)
+                });
+
+                if (response.ok) {
+                    btn.textContent = '\u2713';
+                    document.querySelector('.quick-event-btn').classList.add('success');
+                    titleInput.value = '';
+                    timeInput.value = '';
+
+                    // Re-render events and stats
+                    renderEvents();
+                    renderStats();
+
+                    // Reset button after delay
+                    setTimeout(() => {
+                        btn.textContent = 'Add';
+                        document.querySelector('.quick-event-btn').classList.remove('success');
+                    }, 1500);
+                } else {
+                    throw new Error('Save failed');
+                }
+            } catch (error) {
+                console.error('Error saving event:', error);
+                btn.textContent = 'Error';
+                // Remove the event we added
+                events[todayStr].pop();
+                setTimeout(() => {
+                    btn.textContent = 'Add';
+                }, 1500);
+            }
+        }
+
+        // Edit Event Modal Functions
+        let editingEventDate = null;
+        let editingEventIndex = null;
+
+        function openEditEventModal(dateStr, eventIndex) {
+            const dayEvents = events[dateStr];
+            if (!dayEvents || !dayEvents[eventIndex]) return;
+
+            const event = dayEvents[eventIndex];
+            editingEventDate = dateStr;
+            editingEventIndex = eventIndex;
+
+            document.getElementById('editEventTitle').value = event.title;
+            document.getElementById('editEventTime').value = event.time || '';
+            document.getElementById('editEventModal').style.display = 'flex';
+            document.getElementById('editEventTitle').focus();
+        }
+
+        function closeEditEventModal() {
+            document.getElementById('editEventModal').style.display = 'none';
+            editingEventDate = null;
+            editingEventIndex = null;
+        }
+
+        async function saveEventEdit() {
+            if (editingEventDate === null || editingEventIndex === null) return;
+
+            const title = document.getElementById('editEventTitle').value.trim();
+            const time = document.getElementById('editEventTime').value;
+
+            if (!title) {
+                alert('Please enter a title');
+                return;
+            }
+
+            events[editingEventDate][editingEventIndex].title = title;
+            events[editingEventDate][editingEventIndex].time = time;
+
+            try {
+                const response = await fetch(API_BASE + '/calendar-events.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ events, recurringEvents: [] })
+                });
+
+                if (response.ok) {
+                    renderEvents();
+                    renderCountdown();
+                    closeEditEventModal();
+                }
+            } catch (error) {
+                console.error('Error saving event:', error);
+            }
+        }
+
+        async function deleteEvent() {
+            if (editingEventDate === null || editingEventIndex === null) return;
+
+            if (!confirm('Delete this event?')) return;
+
+            events[editingEventDate].splice(editingEventIndex, 1);
+            if (events[editingEventDate].length === 0) {
+                delete events[editingEventDate];
+            }
+
+            try {
+                const response = await fetch(API_BASE + '/calendar-events.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ events, recurringEvents: [] })
+                });
+
+                if (response.ok) {
+                    renderEvents();
+                    renderCountdown();
+                    closeEditEventModal();
+                }
+            } catch (error) {
+                console.error('Error deleting event:', error);
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEditEventModal();
+                closeCountdownModal();
+            }
+        });
+
+        // Countdown Modal Functions
+        let countdownEventDate = null;
+        let countdownEventIndex = null;
+
+        function openCountdownModal(dateStr, eventIndex) {
+            const dayEvents = events[dateStr];
+            if (!dayEvents || !dayEvents[eventIndex]) return;
+
+            const event = dayEvents[eventIndex];
+            countdownEventDate = dateStr;
+            countdownEventIndex = eventIndex;
+
+            document.getElementById('countdownModalEvent').textContent = event.title;
+            document.getElementById('countdownToggle').checked = event.includeInCountdown !== false;
+            document.getElementById('countdownModal').style.display = 'flex';
+        }
+
+        function closeCountdownModal() {
+            document.getElementById('countdownModal').style.display = 'none';
+            countdownEventDate = null;
+            countdownEventIndex = null;
+        }
+
+        async function toggleCountdownVisibility() {
+            if (countdownEventDate === null || countdownEventIndex === null) return;
+
+            const isChecked = document.getElementById('countdownToggle').checked;
+            events[countdownEventDate][countdownEventIndex].includeInCountdown = isChecked;
+
+            try {
+                const response = await fetch(API_BASE + '/calendar-events.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ events, recurringEvents: [] })
+                });
+
+                if (response.ok) {
+                    renderCountdown();
+                }
+            } catch (error) {
+                console.error('Error updating event:', error);
+            }
+        }
+
+        // Google Event Modal for Dashboard
+        function showGoogleEventModalDashboard(event) {
+            // Parse event if it's a string (from onclick attribute)
+            if (typeof event === 'string') {
+                event = JSON.parse(event);
+            }
+
+            // Format time display
+            let timeDisplay = '';
+            if (event.isAllDay) {
+                timeDisplay = 'All day';
+            } else if (event.time) {
+                timeDisplay = event.time;
+                if (event.endTime) {
+                    timeDisplay += ' - ' + event.endTime;
+                }
+            }
+
+            // Format date if available
+            let dateDisplay = '';
+            if (event.date) {
+                const eventDate = new Date(event.date + 'T00:00:00');
+                dateDisplay = eventDate.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+
+            // Format description (convert newlines to <br>)
+            const descriptionHtml = event.description
+                ? escapeHtml(event.description).replace(/\n/g, '<br>')
+                : '<span style="opacity: 0.5">No description</span>';
+
+            // Create modal
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'googleEventModal';
+            modal.style.display = 'flex';
+            modal.onclick = (e) => {
+                if (e.target === modal) closeGoogleEventModal();
+            };
+
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 450px;">
+                    <div class="modal-header">
+                        <span style="background: #4285f4; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; margin-right: 0.5rem; color: white;">Google</span>
+                        ${escapeHtml(event.title)}
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem 0;">
+                        ${dateDisplay ? `
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.2rem;">&#128197;</span>
+                            <span>${dateDisplay}</span>
+                        </div>
+                        ` : ''}
+                        ${timeDisplay ? `
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.2rem;">&#128336;</span>
+                            <span>${timeDisplay}</span>
+                        </div>
+                        ` : ''}
+                        ${event.location ? `
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                            <span style="font-size: 1.2rem;">&#128205;</span>
+                            <span>${escapeHtml(event.location)}</span>
+                        </div>
+                        ` : ''}
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                            <span style="font-size: 1.2rem;">&#128221;</span>
+                            <div style="flex: 1; line-height: 1.5;">${descriptionHtml}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--border);">
+                        <button class="modal-btn" onclick="closeGoogleEventModal()">Close</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function closeGoogleEventModal() {
+            const modal = document.getElementById('googleEventModal');
+            if (modal) modal.remove();
+        }
+
+        // Global Search Functions
+        let searchDebounceTimer = null;
+
+        function initGlobalSearch() {
+            const input = document.getElementById('globalSearchInput');
+            const results = document.getElementById('globalSearchResults');
+
+            if (!input || !results) return;
+
+            input.addEventListener('input', (e) => {
+                const query = e.target.value.trim();
+
+                clearTimeout(searchDebounceTimer);
+                if (query.length < 2) {
+                    results.classList.remove('show');
+                    return;
+                }
+
+                searchDebounceTimer = setTimeout(() => {
+                    performGlobalSearch(query);
+                }, 200);
+            });
+
+            input.addEventListener('focus', () => {
+                const query = input.value.trim();
+                if (query.length >= 2) {
+                    performGlobalSearch(query);
+                }
+            });
+
+            // Close on click outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.global-search-container')) {
+                    results.classList.remove('show');
+                }
+            });
+
+            // Close on Escape
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    results.classList.remove('show');
+                    input.blur();
+                }
+            });
+        }
+
+        function performGlobalSearch(query) {
+            const results = document.getElementById('globalSearchResults');
+            const queryLower = query.toLowerCase();
+
+            const searchResults = {
+                notes: [],
+                goals: [],
+                events: []
+            };
+
+            // Search notes
+            notes.filter(n => !n.isArchived).forEach(note => {
+                if (note.text.toLowerCase().includes(queryLower)) {
+                    searchResults.notes.push({
+                        id: note.id,
+                        text: note.text.substring(0, 80),
+                        timestamp: note.timestamp,
+                        tags: note.tags || []
+                    });
+                }
+            });
+
+            // Search goals
+            goals.filter(g => !g.archived).forEach(goal => {
+                if (goal.name.toLowerCase().includes(queryLower) ||
+                    (goal.tag && goal.tag.toLowerCase().includes(queryLower))) {
+                    searchResults.goals.push({
+                        id: goal.id,
+                        name: goal.name,
+                        type: goal.type,
+                        tag: goal.tag
+                    });
+                }
+            });
+
+            // Search events
+            Object.keys(events).forEach(dateStr => {
+                events[dateStr].forEach((event, index) => {
+                    if (event.title.toLowerCase().includes(queryLower)) {
+                        searchResults.events.push({
+                            date: dateStr,
+                            index: index,
+                            title: event.title,
+                            time: event.time
+                        });
+                    }
+                });
+            });
+
+            renderSearchResults(searchResults, query);
+        }
+
+        function renderSearchResults(results, query) {
+            const container = document.getElementById('globalSearchResults');
+            const totalResults = results.notes.length + results.goals.length + results.events.length;
+
+            if (totalResults === 0) {
+                container.innerHTML = '<div class="search-results-empty">No results found</div>';
+                container.classList.add('show');
+                return;
+            }
+
+            let html = '';
+
+            // Notes results
+            if (results.notes.length > 0) {
+                html += '<div class="search-category">Notes</div>';
+                html += results.notes.slice(0, 4).map(note => {
+                    const preview = highlightTerm(note.text, query);
+                    const timeAgo = getTimeAgo(new Date(note.timestamp));
+                    return `
+                        <div class="search-result-item" onclick="navigateToNote(${note.id})">
+                            <span class="search-result-icon">&#128221;</span>
+                            <div class="search-result-content">
+                                <div class="search-result-title">${preview}</div>
+                                <div class="search-result-meta">${timeAgo}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Goals results
+            if (results.goals.length > 0) {
+                html += '<div class="search-category">Goals</div>';
+                html += results.goals.slice(0, 3).map(goal => {
+                    const typeIcon = goal.type === 'habit' ? '&#128260;' : goal.type === 'outcome' ? '&#128200;' : '&#127937;';
+                    const name = highlightTerm(goal.name, query);
+                    return `
+                        <div class="search-result-item" onclick="navigateToGoal(${goal.id})">
+                            <span class="search-result-icon">${typeIcon}</span>
+                            <div class="search-result-content">
+                                <div class="search-result-title">${name}</div>
+                                <div class="search-result-meta">${goal.type}${goal.tag ? ' - ' + goal.tag : ''}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Events results
+            if (results.events.length > 0) {
+                html += '<div class="search-category">Events</div>';
+                html += results.events.slice(0, 4).map(event => {
+                    const title = highlightTerm(event.title, query);
+                    const eventDate = new Date(event.date + 'T00:00:00');
+                    const dateStr = eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    return `
+                        <div class="search-result-item" onclick="navigateToEvent('${event.date}')">
+                            <span class="search-result-icon">&#128197;</span>
+                            <div class="search-result-content">
+                                <div class="search-result-title">${title}</div>
+                                <div class="search-result-meta">${dateStr}${event.time ? ' at ' + event.time : ''}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = html;
+            container.classList.add('show');
+        }
+
+        function highlightTerm(text, term) {
+            const escaped = escapeHtml(text);
+            const termLower = term.toLowerCase();
+            const textLower = text.toLowerCase();
+            const index = textLower.indexOf(termLower);
+
+            if (index === -1) return escaped;
+
+            const before = escapeHtml(text.substring(0, index));
+            const match = escapeHtml(text.substring(index, index + term.length));
+            const after = escapeHtml(text.substring(index + term.length));
+
+            return before + '<span class="search-highlight">' + match + '</span>' + after;
+        }
+
+        function navigateToNote(noteId) {
+            window.location.href = `projects/notes/index.html#note-${noteId}`;
+        }
+
+        function navigateToGoal(goalId) {
+            window.location.href = `projects/project-tracker/index.html#goal-${goalId}`;
+        }
+
+        function navigateToEvent(dateStr) {
+            window.location.href = `projects/calendar-sync/index.html?date=${dateStr}`;
+        }
+
+        // Initialize search after DOM loads
+        document.addEventListener('DOMContentLoaded', initGlobalSearch);
+
+        // Quick Log Modal
+        let quickLogTag = '';
+
+        function openQuickLog(tag) {
+            quickLogTag = tag;
+            document.getElementById('quickLogTitle').textContent = 'Quick Log';
+            document.getElementById('quickLogText').value = '';
+            document.getElementById('quickLogTags').value = tag.startsWith('#') ? tag : '#' + tag;
+            document.getElementById('quickLogModal').classList.add('show');
+            document.getElementById('quickLogText').focus();
+        }
+
+        function closeQuickLogModal() {
+            document.getElementById('quickLogModal').classList.remove('show');
+            quickLogTag = '';
+        }
+
+        // One-tap done button for habits
+        async function quickDone(tag) {
+            const cleanTag = tag.startsWith('#') ? tag.slice(1) : tag;
+
+            try {
+                // Fetch existing notes
+                const existingRes = await fetch(API_BASE + '/notes');
+                let existingNotes = [];
+                if (existingRes.ok) {
+                    const data = await existingRes.json();
+                    existingNotes = Array.isArray(data) ? data : [];
+                }
+
+                // Add minimal done note
+                const newNote = {
+                    id: Date.now(),
+                    text: `\u2713 #${cleanTag}`,
+                    tags: [cleanTag],
+                    timestamp: new Date().toISOString()
+                };
+                existingNotes.unshift(newNote);
+
+                // Save
+                const response = await fetch(API_BASE + '/notes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(existingNotes)
+                });
+
+                if (response.ok) {
+                    loadAllData(); // Refresh dashboard
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function saveQuickLog() {
+            const text = document.getElementById('quickLogText').value.trim();
+            if (!text) {
+                alert('Please enter a note');
+                return;
+            }
+
+            // Create note with the tag (ensure single #)
+            const cleanTag = quickLogTag.startsWith('#') ? quickLogTag.slice(1) : quickLogTag;
+            const noteText = cleanTag ? text + ' #' + cleanTag : text;
+            const tags = cleanTag ? [cleanTag] : [];
+
+            try {
+                // Fetch existing notes first
+                const existingRes = await fetch(API_BASE + '/notes');
+                let existingNotes = [];
+                if (existingRes.ok) {
+                    const data = await existingRes.json();
+                    existingNotes = Array.isArray(data) ? data : [];
+                }
+
+                // Add new note to array
+                const newNote = {
+                    id: Date.now(),
+                    text: noteText,
+                    tags: tags,
+                    timestamp: new Date().toISOString()
+                };
+                existingNotes.unshift(newNote);
+
+                // Save full array back
+                const response = await fetch(API_BASE + '/notes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(existingNotes)
+                });
+
+                if (response.ok) {
+                    closeQuickLogModal();
+                    loadAllData(); // Refresh dashboard data
+                }
+            } catch (error) {
+                console.error('Error saving note:', error);
+                alert('Failed to save note');
+            }
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('quickLogModal').onclick = function(e) {
+            if (e.target === this) closeQuickLogModal();
+        };
+
+        // Ctrl+Enter to save
+        document.getElementById('quickLogText').onkeydown = function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                saveQuickLog();
+            }
+        };
+    </script>
+
+    <!-- Edit Event Modal -->
+    <div id="editEventModal" class="edit-modal" style="display: none;" onclick="if(event.target === this) closeEditEventModal()">
+        <div class="edit-modal-content">
+            <div class="edit-modal-title">Edit Event</div>
+            <div class="edit-field">
+                <label class="edit-label">Title</label>
+                <input type="text" id="editEventTitle" class="edit-input" placeholder="Event title">
+            </div>
+            <div class="edit-field">
+                <label class="edit-label">Time</label>
+                <input type="time" id="editEventTime" class="edit-input">
+            </div>
+            <div class="edit-buttons">
+                <button class="btn-delete" onclick="deleteEvent()">Delete</button>
+                <button class="btn-cancel" onclick="closeEditEventModal()">Cancel</button>
+                <button class="btn-save" onclick="saveEventEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Countdown Settings Modal -->
+    <div id="countdownModal" class="edit-modal" style="display: none;" onclick="if(event.target === this) closeCountdownModal()">
+        <div class="edit-modal-content">
+            <div class="countdown-modal-title">Event Settings</div>
+            <div class="countdown-modal-event" id="countdownModalEvent"></div>
+            <div class="toggle-field">
+                <span class="toggle-label">Show on dashboard</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="countdownToggle" onchange="toggleCountdownVisibility()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="edit-buttons">
+                <button class="btn-cancel" onclick="closeCountdownModal()" style="flex: 1;">Close</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
